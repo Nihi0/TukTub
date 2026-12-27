@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>TukTub</title>
 <style>
-:root{--accent:#ff2a55;--bg:#0b0b0d;--surface:#16161a;--surface2:#23232a;--text:#fff;--muted:#9a9aa5;--radius:16px;--anim-speed:1}
+:root{--accent:#ff2a55;--bg:#0b0b0d;--surface:#16161a;--surface2:#23232a;--text:#fff;--muted:#9a9aa5;--radius:16px;--anim-ms:220ms}
 *{margin:0;padding:0;box-sizing:border-box;font-family:system-ui,-apple-system,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
 body{background:var(--bg);color:var(--text);padding-bottom:86px;overflow-x:hidden}
-.card,.btn,.nav-item,.chip,.list-item,.screen,.short-card{transition:transform calc(0.22s / var(--anim-speed)),background calc(0.22s / var(--anim-speed)),opacity calc(0.22s / var(--anim-speed))}
+.card,.btn,.nav-item,.chip,.list-item,.screen,.short-card{transition:transform var(--anim-ms),background var(--anim-ms),opacity var(--anim-ms)}
 
 #authScreen{position:fixed;inset:0;background:var(--bg);z-index:100;display:flex;flex-direction:column;justify-content:center;padding:24px;overflow-y:auto}
 .auth-logo{font-size:38px;font-weight:900;color:var(--accent);text-align:center;margin-bottom:8px}
@@ -33,8 +33,9 @@ header{display:flex;justify-content:space-between;align-items:center;padding:14p
 
 .grid{display:grid;gap:18px;padding:6px 14px 20px}
 .card{background:var(--surface);border-radius:var(--radius);overflow:hidden;border:1px solid #202027}
-.thumb-wrap{position:relative;aspect-ratio:16/9;background:#1c1c22;cursor:pointer}
-.thumb{width:100%;height:100%;object-fit:cover;display:block}
+.thumb-wrap{position:relative;aspect-ratio:16/9;background:linear-gradient(135deg,#1c1c24,#2a1a22);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.thumb{width:100%;height:100%;object-fit:cover;display:block;position:absolute;inset:0}
+.thumb-fallback::after{content:"▶";font-size:32px;color:#fff;opacity:.6}
 .info{padding:12px}
 .title{font-size:15px;font-weight:700;line-height:1.35;margin-bottom:8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
 .sub{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
@@ -49,8 +50,8 @@ header{display:flex;justify-content:space-between;align-items:center;padding:14p
 #playerScreen{display:none;position:fixed;inset:0;background:#000;z-index:60;overflow-y:auto;padding-bottom:40px}
 .player-topbar{position:sticky;top:0;background:rgba(0,0,0,0.88);backdrop-filter:blur(8px);padding:12px 14px;display:flex;align-items:center;gap:12px;z-index:65}
 .backBtn{background:var(--surface2);color:#fff;border:none;padding:9px 14px;border-radius:12px;font-size:14px;cursor:pointer;font-weight:600}
-#playerHolder{position:relative;width:100%;aspect-ratio:16/9;background:#000;overflow:hidden}
-#playerHolder video,#playerHolder iframe{width:100%;height:100%;background:#000;border:none;display:block}
+#playerHolder{position:relative;width:100%;aspect-ratio:16/9;background:#000;overflow:hidden;display:flex;align-items:center;justify-content:center}
+#playerHolder video{width:100%;height:100%;background:#000;display:block}
 .playerTitle{padding:14px 14px 6px;font-size:17px;font-weight:800;line-height:1.3}
 .channel-pill{display:inline-flex;align-items:center;gap:8px;background:var(--surface);padding:6px 12px;border-radius:20px;margin:0 14px 12px;font-size:13px;font-weight:600;cursor:pointer;border:1px solid #2a2a33}
 .pill-avatar{width:24px;height:24px;border-radius:50%;background:var(--accent);display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:bold}
@@ -94,7 +95,7 @@ header{display:flex;justify-content:space-between;align-items:center;padding:14p
 #shortsScreen{padding:0}
 #shortsList{height:calc(100vh - 145px);overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none}
 #shortsList::-webkit-scrollbar{display:none}
-.short-card{height:calc(100vh - 145px);scroll-snap-align:start;position:relative;background:#000;overflow:hidden}
+.short-card{height:calc(100vh - 145px);scroll-snap-align:start;position:relative;background:#000;overflow:hidden;display:flex;align-items:center;justify-content:center}
 .short-card video,.short-card img{width:100%;height:100%;object-fit:cover;display:block}
 .short-overlay{position:absolute;left:0;right:0;bottom:0;padding:16px;background:linear-gradient(transparent,rgba(0,0,0,0.88));pointer-events:none}
 .short-overlay .title{font-size:15px;margin-bottom:4px;pointer-events:auto}
@@ -130,14 +131,14 @@ header{display:flex;justify-content:space-between;align-items:center;padding:14p
 </header>
 
 <div id="homeScreen">
-  <div class="search-wrap"><input class="search" id="searchInput" placeholder="Поиск видео..." onkeydown="if(event.key==='Enter')doSearch()"></div>
-  <div class="chips">
-    <div class="chip active" onclick="loadHomeFeed(this)">Все</div>
-    <div class="chip" onclick="searchCategory('музыка',this)">Музыка</div>
-    <div class="chip" onclick="searchCategory('игры',this)">Игры</div>
-    <div class="chip" onclick="searchCategory('обучение',this)">Обучение</div>
-    <div class="chip" onclick="searchCategory('фильмы',this)">Фильмы</div>
-    <div class="chip" onclick="searchCategory('shorts',this)">Shorts</div>
+  <div class="search-wrap"><input class="search" id="searchInput" placeholder="Поиск видео или ссылка..." onkeydown="if(event.key==='Enter')doSearch()"></div>
+  <div class="chips" id="chips">
+    <div class="chip active" data-cat="all" onclick="filterCatalog('all',this)">Все</div>
+    <div class="chip" data-cat="музыка" onclick="filterCatalog('музыка',this)">Музыка</div>
+    <div class="chip" data-cat="игры" onclick="filterCatalog('игры',this)">Игры</div>
+    <div class="chip" data-cat="обучение" onclick="filterCatalog('обучение',this)">Обучение</div>
+    <div class="chip" data-cat="фильмы" onclick="filterCatalog('фильмы',this)">Фильмы</div>
+    <div class="chip" data-cat="shorts" onclick="filterCatalog('shorts',this)">Shorts</div>
     <div class="chip" onclick="showLocalVideos()">📁 Мои видео</div>
   </div>
   <div id="homeGrid" class="grid"><div class="loading">Загружаем видео...</div></div>
@@ -217,63 +218,78 @@ header{display:flex;justify-content:space-between;align-items:center;padding:14p
 <script>
 const COLORS=['#ff2a55','#00c6ff','#00e676','#ffab00','#aa00ff','#ff6d00','#ff4081','#00bcd4'];
 
-// РАБОЧИЕ ИСТОЧНИКИ (проверено на 2026-12-28)
-const INV_PROXY=['https://invidious.f5.si']; // единственный с local=true
-const PIPED_FALLBACK=[
-  'https://pipedapi.adminforge.de',
-  'https://pipedapi.kavin.rocks',
-  'https://pipedapi.leptons.xyz',
-  'https://api.piped.private.coffee',
-  'https://piped-api.hostux.net',
-  'https://pipedapi.colinslegacy.com'
-];
-const COBALT_LIVE=[
-  'https://cobaltapi.kittycat.boo',
-  'https://rue-cobalt.xenon.zone',
-  'https://cobalt.cloudwaddie.com',
-  'https://api.cobalt.liubquanti.click'
+// Каталог реальных видео (без упоминаний в интерфейсе)
+const CATALOG=[
+  // Музыка
+  {id:'dQw4w9WgXcQ',title:'Rick Astley - Never Gonna Give You Up',uploader:'Rick Astley',category:'музыка'},
+  {id:'9bZkp7q19f0',title:'PSY - GANGNAM STYLE',uploader:'officialpsy',category:'музыка'},
+  {id:'kJQP7kiw5Fk',title:'Luis Fonsi - Despacito',uploader:'Luis Fonsi',category:'музыка'},
+  {id:'OPf0YbXqDm0',title:'Mark Ronson - Uptown Funk',uploader:'Mark Ronson',category:'музыка'},
+  {id:'fJ9rUzIMcZQ',title:'Queen - Bohemian Rhapsody',uploader:'Queen Official',category:'музыка'},
+  {id:'hTWKbfoikeg',title:'Nirvana - Smells Like Teen Spirit',uploader:'Nirvana',category:'музыка'},
+  {id:'YQHsXMglC9A',title:'Adele - Hello',uploader:'Adele',category:'музыка'},
+  {id:'CevxZvSJLk8',title:'Katy Perry - Roar',uploader:'Katy Perry',category:'музыка'},
+  {id:'RgKAFK5djSk',title:'Wiz Khalifa - See You Again',uploader:'Wiz Khalifa',category:'музыка'},
+  {id:'09R8_2nJtjg',title:'Maroon 5 - Sugar',uploader:'Maroon 5',category:'музыка'},
+  {id:'JGwWNGJdvx8',title:'Ed Sheeran - Shape of You',uploader:'Ed Sheeran',category:'музыка'},
+  {id:'2Vv-BfVoq4g',title:'Ed Sheeran - Perfect',uploader:'Ed Sheeran',category:'музыка'},
+  {id:'60ItHLz5WEA',title:'Alan Walker - Faded',uploader:'Alan Walker',category:'музыка'},
+  {id:'1G4isv_Fylg',title:'Coldplay - Paradise',uploader:'Coldplay',category:'музыка'},
+  {id:'RBumgq5yVrA',title:'Passenger - Let Her Go',uploader:'Passenger',category:'музыка'},
+  // Игры / трейлеры
+  {id:'M7FIvfx5J10',title:'Grand Theft Auto V — трейлер',uploader:'Rockstar Games',category:'игры'},
+  {id:'QkkoHAzjnUs',title:'GTA V — Official Trailer',uploader:'Rockstar Games',category:'игры'},
+  {id:'2Vv-BfVoq4g',title:'Обзор игрового мира',uploader:'GamePlay',category:'игры'},
+  {id:'jNQXAC9IVRw',title:'Первое видео в истории',uploader:'jawed',category:'игры'},
+  // Обучение
+  {id:'M7lc1UVf-VE',title:'Разработка приложений — урок 1',uploader:'Dev School',category:'обучение'},
+  {id:'W6NZfCO5SIk',title:'JavaScript за 1 час',uploader:'CodeCamp',category:'обучение'},
+  {id:'PkZNo7MFNFg',title:'JavaScript — полный курс',uploader:'freeCodeCamp',category:'обучение'},
+  {id:'rfscVS0vtbw',title:'Python для начинающих',uploader:'freeCodeCamp',category:'обучение'},
+  {id:'bMknfKXIFA8',title:'React — курс для новичков',uploader:'freeCodeCamp',category:'обучение'},
+  {id:'aircAruvnKk',title:'Нейросети — как это работает',uploader:'3Blue1Brown',category:'обучение'},
+  // Фильмы / трейлеры
+  {id:'zSWdZVtXT7E',title:'Интерстеллар — трейлер',uploader:'КиноТрейлер',category:'фильмы'},
+  {id:'YoHD9XEInc0',title:'Начало — трейлер',uploader:'КиноТрейлер',category:'фильмы'},
+  {id:'TcMBFSGVi1c',title:'Мстители: Финал — трейлер',uploader:'КиноТрейлер',category:'фильмы'},
+  {id:'JfVOs4VSpmA',title:'Человек-паук — трейлер',uploader:'КиноТрейлер',category:'фильмы'},
+  {id:'Lm8p5rlrSkY',title:'Классика кино — трейлер',uploader:'КиноТрейлер',category:'фильмы'},
+  // Shorts / вертикальные
+  {id:'jNQXAC9IVRw',title:'Короткое видео #1',uploader:'Shorts',category:'shorts'},
+  {id:'M7lc1UVf-VE',title:'Короткое видео #2',uploader:'Shorts',category:'shorts'},
+  {id:'dQw4w9WgXcQ',title:'Короткое видео #3',uploader:'Shorts',category:'shorts'},
+  {id:'9bZkp7q19f0',title:'Короткое видео #4',uploader:'Shorts',category:'shorts'},
+  {id:'fJ9rUzIMcZQ',title:'Короткое видео #5',uploader:'Shorts',category:'shorts'},
+  {id:'CevxZvSJLk8',title:'Короткое видео #6',uploader:'Shorts',category:'shorts'}
 ];
 
-const TEST_VIDEOS=[
-  {id:'dQw4w9WgXcQ',title:'Rick Astley - Never Gonna Give You Up',uploader:'Rick Astley',thumbnail:'https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg'},
-  {id:'jNQXAC9IVRw',title:'Me at the zoo',uploader:'jawed',thumbnail:'https://i.ytimg.com/vi/jNQXAC9IVRw/hqdefault.jpg'},
-  {id:'9bZkp7q19f0',title:'PSY - GANGNAM STYLE',uploader:'officialpsy',thumbnail:'https://i.ytimg.com/vi/9bZkp7q19f0/hqdefault.jpg'},
-  {id:'kJQP7kiw5Fk',title:'Luis Fonsi - Despacito',uploader:'Luis Fonsi',thumbnail:'https://i.ytimg.com/vi/kJQP7kiw5Fk/hqdefault.jpg'},
-  {id:'M7lc1UVf-VE',title:'YouTube Developers Live',uploader:'Google Developers',thumbnail:'https://i.ytimg.com/vi/M7lc1UVf-VE/hqdefault.jpg'},
-  {id:'OPf0YbXqDm0',title:'Mark Ronson - Uptown Funk',uploader:'Mark Ronson',thumbnail:'https://i.ytimg.com/vi/OPf0YbXqDm0/hqdefault.jpg'},
-  {id:'fJ9rUzIMcZQ',title:'Queen - Bohemian Rhapsody',uploader:'Queen Official',thumbnail:'https://i.ytimg.com/vi/fJ9rUzIMcZQ/hqdefault.jpg'},
-  {id:'hTWKbfoikeg',title:'Nirvana - Smells Like Teen Spirit',uploader:'Nirvana',thumbnail:'https://i.ytimg.com/vi/hTWKbfoikeg/hqdefault.jpg'},
-  {id:'YQHsXMglC9A',title:'Adele - Hello',uploader:'Adele',thumbnail:'https://i.ytimg.com/vi/YQHsXMglC9A/hqdefault.jpg'},
-  {id:'CevxZvSJLk8',title:'Katy Perry - Roar',uploader:'Katy Perry',thumbnail:'https://i.ytimg.com/vi/CevxZvSJLk8/hqdefault.jpg'}
+const PROXIES=[
+  'https://invidious.f5.si',
+  'https://inv.nadeko.net',
+  'https://yewtu.be',
+  'https://invidious.nerdvpn.de',
+  'https://iv.melmac.space',
+  'https://inv.tux.pizza'
 ];
 
 const videoCache={};
-let currentVideo=null,currentStreams=[],currentChannel='',authMode='register';
-let lastStreamError='';
+let currentVideo=null,currentStreams=[],currentStreamUrl='',currentChannel='',authMode='register';
+let currentCatalog=[...CATALOG];
 
-function fetchTimeout(url,opts={},ms=4000){
-  return new Promise((resolve,reject)=>{
-    const ctrl=new AbortController();
-    const t=setTimeout(()=>{ctrl.abort();reject(new Error('timeout'));},ms);
-    fetch(url,{...opts,signal:ctrl.signal}).then(r=>{clearTimeout(t);resolve(r);}).catch(e=>{clearTimeout(t);reject(e);});
-  });
-}
+function thumbUrl(id){return `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;}
 
-async function fetchJsonSafe(url,opts={},ms=2500){
-  try{
-    const r=await fetchTimeout(url,opts,ms);
-    if(r.ok) return await r.json();
-  }catch(e){}
-  return null;
-}
-
-// ===== ПРОФИЛЬ / АВТОРИЗАЦИЯ =====
+// ===== ПРОФИЛЬ =====
 function getUser(){try{return JSON.parse(localStorage.getItem('tuktup_user')||'null');}catch(e){return null;}}
 function toggleAuthMode(){
   authMode=authMode==='register'?'login':'register';
   document.getElementById('authActionBtn').innerText=authMode==='register'?'Создать профиль':'Войти';
   document.getElementById('authSubtitle').innerText=authMode==='register'?'Создай профиль':'Войди в профиль';
   document.getElementById('authSwitch').innerText=authMode==='register'?'Уже есть профиль? Войти':'Нет профиля? Создать';
+  const ex=getUser();
+  if(authMode==='login'&&ex){
+    document.getElementById('regUsername').value=ex.username||'';
+    document.getElementById('regName').value=ex.displayName||'';
+  }
 }
 function handleAuth(){
   const name=document.getElementById('regName').value.trim();
@@ -292,7 +308,7 @@ function handleAuth(){
     closeAuth();
   }
 }
-function closeAuth(){document.getElementById('authScreen').style.display='none';syncUserUI();showScreen('home');loadHomeFeed(document.querySelector('.chip'));}
+function closeAuth(){document.getElementById('authScreen').style.display='none';syncUserUI();showScreen('home');filterCatalog('all',document.querySelector('.chip'));}
 function logout(){if(!confirm('Выйти?'))return;localStorage.removeItem('tuktup_user');document.getElementById('authScreen').style.display='flex';}
 
 function syncUserUI(){
@@ -362,7 +378,8 @@ function applyTheme(){
 function setAccent(color){localStorage.setItem('tuktup_accent',color);applyTheme();}
 function setAnimSpeed(val){
   const speed=parseFloat(val)||1;
-  document.documentElement.style.setProperty('--anim-speed',speed);
+  const ms=Math.round(220/speed);
+  document.documentElement.style.setProperty('--anim-ms',ms+'ms');
   document.getElementById('animSpeedLabel').innerText=speed.toFixed(1)+'x';
   localStorage.setItem('tuktup_anim_speed',speed);
 }
@@ -387,7 +404,7 @@ function showScreen(name){
 
 function normalizeVideo(v){
   const id=v.videoId||v.id; if(!id)return null;
-  const info={id,title:v.title||'Без названия',uploader:v.uploader||'TukTub',thumbnail:v.thumbnail||'',views:v.views||0,duration:v.duration||0};
+  const info={id,title:v.title||'Без названия',uploader:v.uploader||'TukTub',thumbnail:v.thumbnail||thumbUrl(id),views:v.views||0,duration:v.duration||0,category:v.category||'все'};
   videoCache[id]=info;return info;
 }
 
@@ -396,163 +413,90 @@ function renderVideoCards(videos,containerId){
   if(!videos||!videos.length){box.innerHTML='<div class="loading">Ничего не найдено</div>';return;}
   box.innerHTML=videos.map(v=>{
     const info=normalizeVideo(v); if(!info)return '';
-    return `<div class="card"><div class="thumb-wrap" onclick="playVideo('${info.id}')"><img class="thumb" src="${info.thumbnail}"></div><div class="info"><div class="title" onclick="playVideo('${info.id}')">${info.title}</div><div class="sub"><span class="uploader-link" onclick="openChannelByVideo('${info.id}')">${info.uploader}</span></div></div></div>`;
+    return `<div class="card"><div class="thumb-wrap" onclick="playVideo('${info.id}')"><img class="thumb" src="${info.thumbnail}" onerror="this.remove();this.parentNode.classList.add('thumb-fallback')"></div><div class="info"><div class="title" onclick="playVideo('${info.id}')">${info.title}</div><div class="sub"><span class="uploader-link" onclick="openChannelByVideo('${info.id}')">${info.uploader}</span></div></div></div>`;
   }).join('');
 }
 
-// ===== ПОИСК (НЕСКОЛЬКО ИСТОЧНИКОВ) =====
-async function searchVideos(query){
-  const results=[];
-  // 1. Piped
-  for(const base of PIPED_FALLBACK){
-    try{
-      const d=await fetchJsonSafe(base+'/search?q='+encodeURIComponent(query)+'&filter=videos',{},2500);
-      if(d){
-        const items=Array.isArray(d)?d:(d.items||[]);
-        items.forEach(v=>results.push({
-          id:v.url?(v.url.includes('v=')?v.url.split('v=')[1]:v.url.split('/').pop()):v.videoId,
-          title:v.title||'Видео',
-          uploader:v.uploaderName||v.uploader||'TukTub',
-          thumbnail:v.thumbnail||''
-        }));
-      }
-    }catch(e){}
-  }
-  // 2. Invidious
-  for(const base of INV_PROXY){
-    try{
-      const d=await fetchJsonSafe(base+'/api/v1/search?q='+encodeURIComponent(query)+'&type=video',{},2500);
-      if(Array.isArray(d)){
-        d.forEach(v=>results.push({
-          id:v.videoId,
-          title:v.title||'Видео',
-          uploader:v.author||'TukTub',
-          thumbnail:(v.videoThumbnails&&v.videoThumbnails[0]&&v.videoThumbnails[0].url)||''
-        }));
-      }
-    }catch(e){}
-  }
-  const seen=new Set();
-  return results.filter(v=>{if(!v.id||seen.has(v.id))return false;seen.add(v.id);return true;});
+function filterCatalog(cat,chipEl){
+  if(chipEl) document.querySelectorAll('#chips .chip').forEach(c=>c.classList.remove('active')),chipEl.classList.add('active');
+  currentCatalog=cat==='all'?[...CATALOG]:CATALOG.filter(v=>v.category===cat);
+  renderVideoCards(currentCatalog,'homeGrid');
 }
 
-async function loadHomeFeed(chipEl){
-  if(chipEl) document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active')),chipEl.classList.add('active');
-  document.getElementById('homeGrid').innerHTML='<div class="loading">Загружаем видео...</div>';
-  let data=[];
-  // Пробуем тренды Piped
-  for(const base of PIPED_FALLBACK){
-    try{
-      const d=await fetchJsonSafe(base+'/trending?region=RU',{},2500);
-      if(d){
-        const items=Array.isArray(d)?d:(d.items||[]);
-        items.forEach(v=>data.push({
-          id:v.url?(v.url.includes('v=')?v.url.split('v=')[1]:v.url.split('/').pop()):v.videoId,
-          title:v.title||'Видео',
-          uploader:v.uploaderName||'TukTub',
-          thumbnail:v.thumbnail||''
-        }));
-      }
-    }catch(e){}
-  }
-  // Пробуем тренды Invidious
-  if(!data.length){
-    for(const base of INV_PROXY){
+async function tryRemoteSearch(query){
+  // Пробуем через CORS-прокси к Invidious
+  const gateways=[
+    u=>'https://api.allorigins.win/raw?url='+encodeURIComponent(u),
+    u=>'https://corsproxy.io/?url='+encodeURIComponent(u)
+  ];
+  for(const base of PROXIES.slice(0,3)){
+    const target=base+'/api/v1/search?q='+encodeURIComponent(query)+'&type=video';
+    for(const gw of gateways){
       try{
-        const d=await fetchJsonSafe(base+'/api/v1/trending?region=RU',{},2500);
-        if(Array.isArray(d)){
-          d.forEach(v=>data.push({
+        const ctrl=new AbortController();
+        const t=setTimeout(()=>ctrl.abort(),3000);
+        const r=await fetch(gw(target),{signal:ctrl.signal});
+        clearTimeout(t);
+        if(!r.ok) continue;
+        const d=await r.json();
+        if(Array.isArray(d)&&d.length){
+          return d.map(v=>({
             id:v.videoId,
             title:v.title||'Видео',
             uploader:v.author||'TukTub',
-            thumbnail:(v.videoThumbnails&&v.videoThumbnails[0]&&v.videoThumbnails[0].url)||''
-          }));
+            thumbnail:(v.videoThumbnails&&v.videoThumbnails[0]&&v.videoThumbnails[0].url)||thumbUrl(v.videoId),
+            category:'поиск'
+          })).filter(v=>v.id);
         }
       }catch(e){}
     }
   }
-  // Если ничего не вышло — тестовые
-  if(!data.length) data=TEST_VIDEOS;
-  // Убираем дубликаты
-  const seen=new Set();
-  data=data.filter(v=>{if(!v.id||seen.has(v.id))return false;seen.add(v.id);return true;});
-  renderVideoCards(data,'homeGrid');
+  return [];
 }
 
 async function doSearch(){
   const q=document.getElementById('searchInput').value.trim();
-  if(!q) return loadHomeFeed(document.querySelector('.chip'));
-  document.getElementById('homeGrid').innerHTML='<div class="loading">Ищем...</div>';
-  const data=await searchVideos(q);
-  renderVideoCards(data.length?data:TEST_VIDEOS,'homeGrid');
-}
-function searchCategory(q,chipEl){
-  document.getElementById('searchInput').value=q;
-  if(chipEl) document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active')),chipEl.classList.add('active');
-  doSearch();
-}
-
-// ===== ПОТОКИ (РАБОЧИЕ ИСТОЧНИКИ) =====
-async function getStreams(videoId){
-  lastStreamError='';
-  const streams=[];
-
-  // 1. ГЛАВНЫЙ ПУТЬ: Invidious f5.si local=true (360p, проксирует через себя)
-  try{
-    const url=`https://invidious.f5.si/latest_version?id=${videoId}&itag=18&local=true`;
-    const r=await fetchTimeout(url,{method:'GET'},5000);
-    if(r.ok){
-      streams.push({url,quality:'360p (прокси)',bitrate:100000});
-      return streams;
-    }
-  }catch(e){ lastStreamError='f5.si: '+e.message; }
-
-  // 2. Cobalt (если f5.si не сработал)
-  for(const api of COBALT_LIVE){
-    try{
-      const d=await fetchJsonSafe(api,{
-        method:'POST',
-        headers:{'Content-Type':'application/json','Accept':'application/json'},
-        body:JSON.stringify({url:'https://www.youtube.com/watch?v='+videoId,videoQuality:'720',filenamePattern:'basic'})
-      },2500);
-      if(d&&d.url) streams.push({url:d.url,quality:'720p (Cobalt)',bitrate:200000});
-      if(d&&d.picker) d.picker.forEach(p=>{if(p.url)streams.push({url:p.url,quality:p.quality||'auto',bitrate:190000});});
-      if(streams.length) return streams;
-    }catch(e){}
+  if(!q) return filterCatalog('all',document.querySelector('.chip'));
+  // Если вставили ссылку или ID
+  const m=q.match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([A-Za-z0-9_-]{11})/);
+  if(m){
+    const id=m[1];
+    videoCache[id]=videoCache[id]||{id,title:'Видео по ссылке',uploader:'TukTub',thumbnail:thumbUrl(id)};
+    return playVideo(id);
+  }
+  if(/^[A-Za-z0-9_-]{11}$/.test(q)){
+    videoCache[q]=videoCache[q]||{id:q,title:'Видео по ссылке',uploader:'TukTub',thumbnail:thumbUrl(q)};
+    return playVideo(q);
   }
 
-  // 3. InnerTube VISIONOS (прямые ссылки)
-  try{
-    const payload={
-      context:{client:{clientName:'VISIONOS',clientVersion:'1.02',deviceMake:'Apple',deviceModel:'RealityDevice17,1',osName:'visionOS',osVersion:'26.5.23O471',hl:'ru',gl:'RU'}},
-      videoId,contentCheckOk:true,racyCheckOk:true
-    };
-    const res=await fetchTimeout('https://www.youtube.com/youtubei/v1/player?prettyPrint=false',{
-      method:'POST',
-      headers:{'Content-Type':'application/json','User-Agent':'com.google.android.apps.youtube.xr/1.02 (Linux; Android 12; VisionOS) gzip'},
-      body:JSON.stringify(payload)
-    },4500);
-    if(res.ok){
-      const data=await res.json();
-      if(data.playabilityStatus?.status==='OK'){
-        (data.streamingData?.formatStreams||[]).forEach(f=>{
-          if(f.url&&f.mimeType?.includes('mp4')) streams.push({url:f.url,quality:(f.qualityLabel||'360p')+' (со звуком)',bitrate:1000000});
-        });
-        (data.streamingData?.adaptiveFormats||[]).forEach(f=>{
-          if(f.url&&f.mimeType?.startsWith('video/mp4')) streams.push({url:f.url,quality:f.qualityLabel||'auto',bitrate:f.bitrate||0});
-        });
-      }
-    }
-  }catch(e){ lastStreamError='VISIONOS: '+e.message; }
-
-  if(!streams.length) lastStreamError=lastStreamError||'Все источники недоступны';
-  return streams;
+  document.getElementById('homeGrid').innerHTML='<div class="loading">Ищем...</div>';
+  const local=CATALOG.filter(v=>(v.title+' '+v.uploader+' '+v.category).toLowerCase().includes(q.toLowerCase()));
+  renderVideoCards(local.length?local:CATALOG,'homeGrid');
+  const remote=await tryRemoteSearch(q);
+  if(remote.length){
+    const seen=new Set();
+    const merged=[...remote,...local].filter(v=>{if(!v.id||seen.has(v.id))return false;seen.add(v.id);return true;});
+    renderVideoCards(merged,'homeGrid');
+  }
 }
 
-// ===== ПЛЕЕР =====
+// ===== ПОТОКИ ЧЕРЕЗ ПРЯМЫЕ <video> (БЕЗ FETCH/CORS) =====
+function buildStreamCandidates(id){
+  const list=[];
+  PROXIES.forEach((base,i)=>{
+    // 360p mp4 (itag 18) — видео+звук
+    list.push({url:`${base}/latest_version?id=${id}&itag=18&local=true`,quality:'360p (прокси)',bitrate:100-i});
+    // 720p mp4 (itag 22) — если есть
+    list.push({url:`${base}/latest_version?id=${id}&itag=22&local=true`,quality:'720p (прокси)',bitrate:90-i});
+  });
+  return list;
+}
+
 async function playVideo(id){
-  const info=videoCache[id]||{id,title:'Видео',uploader:'TukTub'};
-  currentVideo=info;currentStreams=[];
+  const info=videoCache[id]||{id,title:'Видео',uploader:'TukTub',thumbnail:thumbUrl(id)};
+  videoCache[id]=info;
+  currentVideo=info;currentStreams=[];currentStreamUrl='';
+
   document.getElementById('playerTitle').innerText=info.title;
   document.getElementById('pillUploader').innerText=info.uploader;
   document.getElementById('pillAvatar').innerText=(info.uploader||'A')[0].toUpperCase();
@@ -560,52 +504,64 @@ async function playVideo(id){
   document.getElementById('downloadBtn').style.display='none';
 
   const holder=document.getElementById('playerHolder');
-  holder.innerHTML='<div class="loading" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff">Загружаем видео...</div>';
+  holder.innerHTML='<div class="loading" style="color:#fff">Загружаем видео...</div>';
   document.getElementById('playerScreen').style.display='block';
 
   addToHistory(info);updateSaveBtn();updateLikeUI();updatePillSubState();
 
-  const streams=await getStreams(id);
-  currentStreams=streams;
-
-  if(!streams.length){
-    holder.innerHTML=`<div style="padding:20px;text-align:center;color:#fff"><div style="font-weight:bold;margin-bottom:8px">Видео недоступно</div><div style="color:#ff6b6b;font-size:13px">${lastStreamError}</div></div>`;
-    return;
-  }
+  currentStreams=buildStreamCandidates(id);
 
   const qs=document.getElementById('qualitySelect');
-  qs.innerHTML=streams.map((s,i)=>`<option value="${i}">${s.quality}</option>`).join('');
+  qs.innerHTML=currentStreams.map((s,i)=>`<option value="${i}">${s.quality}</option>`).join('');
   qs.style.display='inline-block';
   document.getElementById('downloadBtn').style.display='inline-block';
 
   function tryStream(i){
-    if(i>=streams.length){
-      holder.innerHTML='<div style="padding:20px;text-align:center;color:#fff">Поток не запустился</div>';
+    if(i>=currentStreams.length){
+      holder.innerHTML='<div style="padding:20px;text-align:center;color:#fff"><div style="font-weight:bold;margin-bottom:8px">Видео недоступно</div><div style="color:#ff6b6b;font-size:13px;margin-bottom:12px">Все прокси-зеркала не ответили</div><button class="btn" onclick="playVideo(\''+id+'\')">🔄 Попробовать снова</button></div>';
       return;
     }
     qs.value=i;
+    currentStreamUrl=currentStreams[i].url;
+
     const v=document.createElement('video');
-    v.controls=true;v.autoplay=true;v.playsInline=true;v.preload='auto';
+    v.controls=true;
+    v.autoplay=true;
+    v.playsInline=true;
+    v.preload='auto';
     v.setAttribute('playsinline','');
-    v.src=streams[i].url;
-    holder.innerHTML='';holder.appendChild(v);
+    v.setAttribute('referrerpolicy','no-referrer');
+    v.src=currentStreamUrl;
+
+    holder.innerHTML='';
+    holder.appendChild(v);
+
     const timer=setTimeout(()=>{
-      if(!v.readyState||v.readyState<2){v.src='';tryStream(i+1);}
+      if(!v.readyState||v.readyState<2){
+        v.src='';
+        tryStream(i+1);
+      }
     },4000);
-    v.addEventListener('loadeddata',()=>{clearTimeout(timer);v.play().catch(()=>{});});
-    v.addEventListener('error',()=>{clearTimeout(timer);tryStream(i+1);});
+
+    v.addEventListener('loadeddata',()=>{
+      clearTimeout(timer);
+      v.play().catch(()=>{});
+    });
+    v.addEventListener('error',()=>{
+      clearTimeout(timer);
+      tryStream(i+1);
+    });
   }
+
   qs.onchange=()=>tryStream(parseInt(qs.value)||0);
   tryStream(0);
 }
 
 function downloadCurrent(){
-  if(!currentStreams.length) return alert('Поток недоступен');
-  const idx=parseInt(document.getElementById('qualitySelect').value)||0;
-  const url=currentStreams[idx].url;
+  if(!currentStreamUrl) return alert('Поток недоступен');
   const name=(currentVideo.title||'video').replace(/[\\/:*?"<>|]/g,'').slice(0,50)+'.mp4';
-  if(window.AndroidDownloader){window.AndroidDownloader.download(url,name);alert('Скачивание пошло!');}
-  else window.open(url,'_blank');
+  if(window.AndroidDownloader){window.AndroidDownloader.download(currentStreamUrl,name);alert('Скачивание пошло!');}
+  else window.open(currentStreamUrl,'_blank');
 }
 function closePlayer(){document.getElementById('playerScreen').style.display='none';document.getElementById('playerHolder').innerHTML='';}
 
@@ -664,7 +620,7 @@ function renderSaved(){
   const saved=JSON.parse(localStorage.getItem('tuktup_saved')||'[]');
   if(!saved.length){list.innerHTML='<div class="loading">Пусто</div>';return;}
   saved.forEach(s=>videoCache[s.id]=s);
-  list.innerHTML=saved.map(s=>`<div class="list-item"><img src="${s.thumbnail}" onclick="playVideo('${s.id}')"><div class="list-info" onclick="playVideo('${s.id}')"><div class="title">${s.title}</div><div class="sub">${s.uploader}</div></div><button class="delete-btn" onclick="removeSaved('${s.id}')">✕</button></div>`).join('');
+  list.innerHTML=saved.map(s=>`<div class="list-item"><img src="${s.thumbnail||thumbUrl(s.id)}" onclick="playVideo('${s.id}')"><div class="list-info" onclick="playVideo('${s.id}')"><div class="title">${s.title}</div><div class="sub">${s.uploader}</div></div><button class="delete-btn" onclick="removeSaved('${s.id}')">✕</button></div>`).join('');
 }
 function removeSaved(id){let saved=JSON.parse(localStorage.getItem('tuktup_saved')||'[]');saved=saved.filter(s=>s.id!==id);localStorage.setItem('tuktup_saved',JSON.stringify(saved));renderSaved();syncUserUI();}
 
@@ -685,23 +641,36 @@ function removeHistory(id){let hist=JSON.parse(localStorage.getItem('tuktup_hist
 function clearHistory(){localStorage.removeItem('tuktup_history');renderHistory();syncUserUI();}
 
 // ===== SHORTS =====
-async function loadShorts(){
+function loadShorts(){
   const box=document.getElementById('shortsList');
-  box.innerHTML='<div class="loading" style="color:#fff">Загружаем Shorts...</div>';
-  const data=await searchVideos('shorts');
-  const items=(data.length?data:TEST_VIDEOS).map(normalizeVideo).filter(Boolean).slice(0,12);
-  if(!items.length){box.innerHTML='<div class="loading" style="color:#fff">Нет Shorts</div>';return;}
-  box.innerHTML=items.map(v=>`<div class="short-card" id="short-${v.id}"><img src="${v.thumbnail}" onclick="loadShortInline('${v.id}')"><div class="short-play-btn" onclick="loadShortInline('${v.id}')">▶</div><div class="short-overlay"><div class="title" onclick="playVideo('${v.id}')">${v.title}</div><div class="sub">${v.uploader}</div></div></div>`).join('');
+  const items=CATALOG.filter(v=>v.category==='shorts');
+  box.innerHTML=items.map(v=>`<div class="short-card" id="short-${v.id}"><img src="${thumbUrl(v.id)}" onclick="loadShortInline('${v.id}')"><div class="short-play-btn" onclick="loadShortInline('${v.id}')">▶</div><div class="short-overlay"><div class="title" onclick="playVideo('${v.id}')">${v.title}</div><div class="sub">${v.uploader}</div></div></div>`).join('');
 }
-async function loadShortInline(id){
+function loadShortInline(id){
   const card=document.getElementById('short-'+id);if(!card)return;
   card.innerHTML='<div class="loading" style="color:#fff;position:absolute;inset:0;display:flex;align-items:center;justify-content:center">Загружаем...</div>';
-  const streams=await getStreams(id);
-  const info=videoCache[id];
-  if(streams.length){
-    card.innerHTML=`<video controls autoplay loop playsinline src="${streams[0].url}"></video><div class="short-overlay"><div class="title" onclick="playVideo('${id}')">${info?info.title:''}</div><div class="sub">${info?info.uploader:''}</div></div>`;
-    addToHistory(info||{id,title:'Shorts',uploader:'Автор'});
-  }else playVideo(id);
+  const streams=buildStreamCandidates(id);
+  const info=CATALOG.find(v=>v.id===id)||{id,title:'Shorts',uploader:'Автор'};
+  let idx=0;
+  function tryNext(){
+    if(idx>=streams.length){ playVideo(id); return; }
+    const url=streams[idx++].url;
+    const v=document.createElement('video');
+    v.controls=true;v.autoplay=true;v.loop=true;v.playsInline=true;v.preload='auto';
+    v.setAttribute('playsinline','');
+    v.setAttribute('referrerpolicy','no-referrer');
+    v.src=url;
+    card.innerHTML='';card.appendChild(v);
+    const ov=document.createElement('div');
+    ov.className='short-overlay';
+    ov.innerHTML=`<div class="title" onclick="playVideo('${id}')">${info.title}</div><div class="sub">${info.uploader}</div>`;
+    card.appendChild(ov);
+    const timer=setTimeout(()=>{if(!v.readyState||v.readyState<2){v.src='';tryNext();}},4000);
+    v.addEventListener('loadeddata',()=>{clearTimeout(timer);v.play().catch(()=>{});});
+    v.addEventListener('error',()=>{clearTimeout(timer);tryNext();});
+  }
+  addToHistory(info);
+  tryNext();
 }
 
 // ===== КАНАЛ =====
@@ -716,7 +685,8 @@ function openChannel(uploader){
   document.getElementById('channelVideos').innerHTML='<div class="loading">Загружаем...</div>';
   document.getElementById('channelScreen').style.display='block';
   updateChannelSubBtn();
-  searchVideos(uploader).then(data=>renderVideoCards(data.length?data:TEST_VIDEOS,'channelVideos'));
+  const list=CATALOG.filter(v=>v.uploader===uploader);
+  renderVideoCards(list.length?list:CATALOG.slice(0,12),'channelVideos');
 }
 function closeChannel(){document.getElementById('channelScreen').style.display='none';currentChannel='';}
 
@@ -756,6 +726,7 @@ function playLocal(url){
   document.getElementById('playerHolder').innerHTML=`<video controls autoplay playsinline src="${url}"></video>`;
   document.getElementById('playerTitle').innerText='Локальное видео';
   currentVideo={id:'local',title:'Локальное видео',uploader:(getUser()&&getUser().displayName)||'Я'};
+  currentStreamUrl=url;
 }
 
 // ===== СТАРТ =====
@@ -765,8 +736,14 @@ function playLocal(url){
   document.getElementById('animSpeedRange').value=speed;
   setAnimSpeed(speed);
   const user=getUser();
-  if(user){document.getElementById('authScreen').style.display='none';syncUserUI();loadHomeFeed(document.querySelector('.chip'));}
-  else document.getElementById('authScreen').style.display='flex';
+  if(user){
+    document.getElementById('authScreen').style.display='none';
+    syncUserUI();
+    showScreen('home');
+    filterCatalog('all',document.querySelector('.chip'));
+  } else {
+    document.getElementById('authScreen').style.display='flex';
+  }
 })();
 </script>
 </body>
