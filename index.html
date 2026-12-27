@@ -5,111 +5,363 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>TukTub</title>
   <style>
-    :root { --accent: #ff2a55; --bg: #0f0f0f; --card: #181818; --card2: #272727; }
-    * { margin: 0; padding: 0; box-sizing: border-box; font-family: Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { background: var(--bg); color: #fff; padding-bottom: 70px; overflow-x: hidden; }
-    header { display: flex; justify-content: space-between; align-items: center; padding: 14px; background: var(--card); position: sticky; top: 0; z-index: 30; }
-    .logo { font-size: 22px; font-weight: bold; color: var(--accent); }
-    .search { margin: 12px; background: #222; border-radius: 20px; padding: 10px 15px; color: #fff; border: none; width: calc(100% - 24px); outline: none; font-size: 15px; }
-    .chips { display: flex; gap: 8px; padding: 0 12px 12px; overflow-x: auto; }
-    .chip { background: var(--card2); padding: 6px 12px; border-radius: 15px; font-size: 13px; white-space: nowrap; cursor: pointer; }
+    :root {
+      --accent: #ff2a55;
+      --bg: #0b0b0d;
+      --surface: #16161a;
+      --surface2: #23232a;
+      --text: #ffffff;
+      --muted: #9a9aa5;
+      --radius: 16px;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: system-ui, -apple-system, Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 86px; overflow-x: hidden; }
+
+    /* ===== Вход / Регистрация ===== */
+    #authScreen {
+      position: fixed; inset: 0; background: var(--bg); z-index: 100;
+      display: flex; flex-direction: column; justify-content: center; padding: 24px; overflow-y: auto;
+    }
+    .auth-logo { font-size: 38px; font-weight: 900; color: var(--accent); text-align: center; margin-bottom: 8px; letter-spacing: -1px; }
+    .auth-sub { text-align: center; color: var(--muted); font-size: 14px; margin-bottom: 28px; }
+    .auth-card { background: var(--surface); border-radius: 22px; padding: 20px; border: 1px solid #2a2a32; }
+    .auth-card label { display: block; font-size: 12px; color: var(--muted); margin: 12px 0 6px; }
+    .auth-card input {
+      width: 100%; padding: 13px 14px; border-radius: 12px; border: 1px solid #2f2f38;
+      background: var(--surface2); color: #fff; font-size: 15px; outline: none;
+    }
+    .auth-card input:focus { border-color: var(--accent); }
+    .auth-btn {
+      width: 100%; margin-top: 20px; padding: 14px; border-radius: 14px; border: none;
+      background: var(--accent); color: #fff; font-size: 16px; font-weight: bold; cursor: pointer;
+    }
+    .auth-switch { text-align: center; margin-top: 14px; font-size: 13px; color: var(--muted); cursor: pointer; }
+
+    /* ===== Шапка ===== */
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 14px 16px; background: rgba(11,11,13,0.92); backdrop-filter: blur(10px);
+      position: sticky; top: 0; z-index: 30; border-bottom: 1px solid #1f1f26;
+    }
+    .logo { font-size: 23px; font-weight: 900; color: var(--accent); letter-spacing: -0.5px; }
+    .top-avatar {
+      width: 36px; height: 36px; border-radius: 50%; background: var(--accent);
+      display: flex; align-items: center; justify-content: center; font-weight: bold;
+      overflow: hidden; cursor: pointer; font-size: 15px;
+    }
+    .top-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+    /* ===== Поиск и чипсы ===== */
+    .search-wrap { padding: 12px 14px 6px; }
+    .search {
+      width: 100%; background: var(--surface); border: 1px solid #26262e;
+      border-radius: 14px; padding: 12px 16px; color: #fff; font-size: 15px; outline: none;
+    }
+    .search:focus { border-color: var(--accent); }
+    .chips { display: flex; gap: 8px; padding: 10px 14px 12px; overflow-x: auto; scrollbar-width: none; }
+    .chips::-webkit-scrollbar { display: none; }
+    .chip {
+      background: var(--surface2); padding: 8px 15px; border-radius: 20px;
+      font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer;
+      border: 1px solid transparent; transition: 0.2s;
+    }
     .chip.active { background: #fff; color: #000; }
-    .grid { display: grid; gap: 16px; padding: 12px; }
-    .card { background: var(--card); border-radius: 12px; overflow: hidden; cursor: pointer; }
-    .thumb-wrap { position: relative; height: 190px; background: #222; }
+
+    /* ===== Сетка видео ===== */
+    .grid { display: grid; gap: 18px; padding: 6px 14px 20px; }
+    .card { background: var(--surface); border-radius: var(--radius); overflow: hidden; cursor: pointer; border: 1px solid #202027; }
+    .thumb-wrap { position: relative; aspect-ratio: 16/9; background: #1c1c22; }
     .thumb { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .duration { position: absolute; bottom: 8px; right: 8px; background: rgba(0,0,0,0.8); padding: 2px 6px; border-radius: 4px; font-size: 12px; }
-    .info { padding: 10px; }
-    .title { font-size: 15px; font-weight: bold; margin-bottom: 6px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-    .sub { font-size: 12px; color: #888; }
-    .loading { text-align: center; padding: 30px; color: #888; }
-    .nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--card); display: flex; justify-content: space-around; padding: 8px 0; border-top: 1px solid #333; z-index: 40; }
-    .nav div { font-size: 11px; color: #aaa; text-align: center; cursor: pointer; flex: 1; padding: 4px 0; }
-    .nav div.active { color: var(--accent); font-weight: bold; }
-    #playerScreen { display: none; position: fixed; inset: 0; background: #000; z-index: 50; padding-top: 50px; overflow-y: auto; }
-    #playerScreen video, #playerScreen iframe { width: 100%; height: 240px; background: #000; border: none; display: block; }
-    .backBtn { position: fixed; top: 10px; left: 10px; background: #333; color: #fff; border: none; padding: 8px 14px; border-radius: 8px; font-size: 14px; cursor: pointer; z-index: 55; }
-    .playerTitle { padding: 12px; font-size: 16px; font-weight: bold; }
-    .playerSub { padding: 0 12px 12px; font-size: 13px; color: #888; }
-    .actions { padding: 0 12px 24px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-    .btn { background: var(--card2); color: #fff; border: none; padding: 10px 16px; border-radius: 10px; font-size: 14px; cursor: pointer; }
+    .duration {
+      position: absolute; bottom: 8px; right: 8px; background: rgba(0,0,0,0.85);
+      padding: 3px 7px; border-radius: 6px; font-size: 12px; font-weight: bold;
+    }
+    .info { padding: 12px; }
+    .title {
+      font-size: 15px; font-weight: 700; line-height: 1.35; margin-bottom: 8px;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .sub { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+    .uploader-link { color: #cfcfd8; font-weight: 600; }
+    .loading { text-align: center; padding: 40px 20px; color: var(--muted); font-size: 14px; }
+
+    /* ===== Нижняя панель ===== */
+    .nav {
+      position: fixed; bottom: 12px; left: 12px; right: 12px; height: 62px;
+      background: rgba(24,24,29,0.95); backdrop-filter: blur(14px);
+      border-radius: 22px; border: 1px solid #2a2a33;
+      display: flex; align-items: center; justify-content: space-around;
+      z-index: 40; box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+    }
+    .nav-item {
+      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 3px; font-size: 10px; color: var(--muted); cursor: pointer; padding: 6px 0;
+      transition: 0.2s;
+    }
+    .nav-item .ico { font-size: 19px; line-height: 1; }
+    .nav-item.active { color: var(--accent); font-weight: 700; transform: translateY(-2px); }
+
+    /* ===== Плеер ===== */
+    #playerScreen {
+      display: none; position: fixed; inset: 0; background: #000; z-index: 60;
+      overflow-y: auto; padding-bottom: 40px;
+    }
+    .player-topbar {
+      position: sticky; top: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(8px);
+      padding: 12px 14px; display: flex; align-items: center; gap: 12px; z-index: 65;
+    }
+    .backBtn {
+      background: var(--surface2); color: #fff; border: none; padding: 9px 14px;
+      border-radius: 12px; font-size: 14px; cursor: pointer; font-weight: 600;
+    }
+    #playerHolder video, #playerHolder iframe {
+      width: 100%; aspect-ratio: 16/9; background: #000; border: none; display: block;
+    }
+    .playerTitle { padding: 14px 14px 4px; font-size: 17px; font-weight: 800; line-height: 1.3; }
+    .playerSub { padding: 0 14px 12px; font-size: 13px; color: var(--muted); }
+    .channel-pill {
+      display: inline-flex; align-items: center; gap: 8px; background: var(--surface);
+      padding: 6px 12px; border-radius: 20px; margin: 0 14px 12px; font-size: 13px; font-weight: 600;
+      cursor: pointer; border: 1px solid #2a2a33;
+    }
+    .actions { padding: 0 14px 24px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .btn {
+      background: var(--surface2); color: #fff; border: none; padding: 11px 15px;
+      border-radius: 12px; font-size: 14px; cursor: pointer; font-weight: 600;
+    }
     .btn.accent { background: var(--accent); }
-    .btn.saved { background: #00e676; color: #000; font-weight: bold; }
-    .quality-select { background: var(--card2); color: #fff; border: none; padding: 10px; border-radius: 10px; font-size: 14px; }
-    #profileScreen, #savedScreen { display: none; padding: 16px; }
-    .avatar { width: 80px; height: 80px; border-radius: 50%; background: var(--accent); margin: 10px auto; display: flex; align-items: center; justify-content: center; font-size: 32px; }
-    .profile-center { text-align: center; }
-    .setting-box { background: var(--card); padding: 14px; border-radius: 12px; margin-top: 14px; }
-    .setting-box label { display: block; font-size: 13px; color: #aaa; margin-bottom: 8px; }
-    .setting-box input { width: 100%; padding: 10px; border-radius: 8px; border: none; background: var(--card2); color: #fff; font-size: 15px; }
-    .color-row { display: flex; gap: 10px; margin-top: 8px; }
-    .color-dot { width: 32px; height: 32px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; }
-    .color-dot.active { border-color: #fff; }
-    .history-item { padding: 8px 0; border-bottom: 1px solid var(--card2); font-size: 14px; cursor: pointer; }
-    .saved-item { display: flex; gap: 10px; padding: 10px; background: var(--card); border-radius: 12px; margin-bottom: 10px; cursor: pointer; }
-    .saved-item img { width: 110px; height: 65px; object-fit: cover; border-radius: 8px; }
-    .saved-item-info { flex: 1; }
+    .btn.saved { background: #00e676; color: #000; }
+    .quality-select {
+      background: var(--surface2); color: #fff; border: none; padding: 11px;
+      border-radius: 12px; font-size: 14px; font-weight: 600;
+    }
+
+    /* ===== Экраны ===== */
+    .screen { display: none; padding: 14px; }
+    .screen h2 { font-size: 20px; font-weight: 800; margin-bottom: 14px; }
+
+    /* Профиль */
+    .profile-header {
+      background: linear-gradient(135deg, var(--surface), #1c1c24);
+      border-radius: 22px; padding: 22px 16px; text-align: center;
+      border: 1px solid #2a2a33; margin-bottom: 14px;
+    }
+    .avatar-big {
+      width: 96px; height: 96px; border-radius: 50%; background: var(--accent);
+      margin: 0 auto 12px; display: flex; align-items: center; justify-content: center;
+      font-size: 38px; font-weight: 800; overflow: hidden; border: 3px solid var(--accent);
+    }
+    .avatar-big img { width: 100%; height: 100%; object-fit: cover; }
+    .profile-name { font-size: 20px; font-weight: 800; }
+    .profile-handle { color: var(--muted); font-size: 14px; margin-top: 2px; }
+    .profile-bio { color: #b8b8c2; font-size: 13px; margin-top: 8px; }
+    .profile-stats { display: flex; justify-content: center; gap: 24px; margin-top: 14px; }
+    .stat b { display: block; font-size: 17px; }
+    .stat span { font-size: 11px; color: var(--muted); }
+
+    .setting-box {
+      background: var(--surface); padding: 15px; border-radius: var(--radius);
+      margin-top: 12px; border: 1px solid #202027;
+    }
+    .setting-box label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 7px; }
+    .setting-box input {
+      width: 100%; padding: 12px; border-radius: 11px; border: 1px solid #2c2c35;
+      background: var(--surface2); color: #fff; font-size: 15px; outline: none; margin-bottom: 8px;
+    }
+    .color-row { display: flex; gap: 10px; margin-top: 6px; }
+    .color-dot {
+      width: 34px; height: 34px; border-radius: 50%; cursor: pointer;
+      border: 2px solid transparent;
+    }
+    .color-dot.active { border-color: #fff; transform: scale(1.08); }
+
+    .list-item {
+      display: flex; gap: 12px; background: var(--surface); border-radius: 14px;
+      padding: 10px; margin-bottom: 10px; cursor: pointer; border: 1px solid #202027;
+    }
+    .list-item img { width: 120px; height: 68px; object-fit: cover; border-radius: 10px; }
+    .list-info { flex: 1; min-width: 0; }
+    .list-info .title { font-size: 14px; margin-bottom: 4px; }
+    .history-row {
+      padding: 11px 4px; border-bottom: 1px solid #22222a;
+      font-size: 14px; cursor: pointer; display: flex; justify-content: space-between; gap: 10px;
+    }
+    .history-row span { color: var(--muted); font-size: 12px; }
+
+    /* Shorts */
+    #shortsScreen { padding: 0; }
+    .shorts-wrap { padding: 10px 14px 20px; display: grid; gap: 14px; }
+    .short-card {
+      position: relative; height: 420px; border-radius: 20px; overflow: hidden;
+      background: #111; cursor: pointer; border: 1px solid #25252d;
+    }
+    .short-card img { width: 100%; height: 100%; object-fit: cover; opacity: 0.85; }
+    .short-card video { width: 100%; height: 100%; object-fit: cover; }
+    .short-play {
+      position: absolute; inset: 0; margin: auto; width: 64px; height: 64px;
+      border-radius: 50%; background: rgba(0,0,0,0.6); display: flex; align-items: center;
+      justify-content: center; font-size: 26px; border: 2px solid rgba(255,255,255,0.4);
+    }
+    .short-meta {
+      position: absolute; bottom: 0; left: 0; right: 0; padding: 16px;
+      background: linear-gradient(transparent, rgba(0,0,0,0.9));
+    }
+    .short-meta .title { font-size: 15px; margin-bottom: 4px; }
+
+    /* Экран канала */
+    #channelScreen {
+      display: none; position: fixed; inset: 0; background: var(--bg);
+      z-index: 55; overflow-y: auto; padding-bottom: 90px;
+    }
+    .channel-banner {
+      height: 110px; background: linear-gradient(135deg, var(--accent), #300);
+    }
+    .channel-info {
+      padding: 0 16px 14px; margin-top: -36px;
+    }
+    .channel-avatar {
+      width: 78px; height: 78px; border-radius: 50%; background: var(--surface2);
+      border: 4px solid var(--bg); display: flex; align-items: center; justify-content: center;
+      font-size: 28px; font-weight: 800; overflow: hidden;
+    }
+    .channel-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .channel-name { font-size: 20px; font-weight: 800; margin-top: 8px; }
+    .channel-sub { color: var(--muted); font-size: 13px; margin-top: 4px; }
   </style>
 </head>
 <body>
 
+  <!-- ЭКРАН ВХОДА / РЕГИСТРАЦИИ -->
+  <div id="authScreen">
+    <div class="auth-logo">TukTub</div>
+    <div class="auth-sub" id="authSubtitle">Создай свой профиль, чтобы начать</div>
+    <div class="auth-card">
+      <label>Отображаемое имя</label>
+      <input id="regName" placeholder="Например: Nihi">
+      <label>Никнейм (@username)</label>
+      <input id="regUsername" placeholder="nihi0">
+      <label>Ссылка на канал / приглашение</label>
+      <input id="regLink" placeholder="t.me/твой_канал">
+      <label>Пароль (для входа на этом устройстве)</label>
+      <input id="regPass" type="password" placeholder="••••••">
+      <button class="auth-btn" id="authActionBtn" onclick="handleAuth()">Создать профиль</button>
+      <div class="auth-switch" id="authSwitch" onclick="toggleAuthMode()">Уже есть профиль? Войти</div>
+    </div>
+  </div>
+
+  <!-- ШАПКА -->
   <header>
     <div class="logo">TukTub</div>
-    <div onclick="showProfile()" style="cursor:pointer; font-size:20px;">👤</div>
+    <div class="top-avatar" id="topAvatar" onclick="showScreen('profile')">N</div>
   </header>
 
-  <div id="homeWrapper">
-    <input class="search" id="searchInput" placeholder="Поиск видео..." onkeydown="if(event.key==='Enter') doSearch()">
+  <!-- ГЛАВНАЯ -->
+  <div id="homeScreen">
+    <div class="search-wrap">
+      <input class="search" id="searchInput" placeholder="Поиск видео..." onkeydown="if(event.key==='Enter') doSearch()">
+    </div>
     <div class="chips" id="chips">
       <div class="chip active" onclick="loadTrending(this)">Все</div>
       <div class="chip" onclick="searchCategory('музыка', this)">Музыка</div>
       <div class="chip" onclick="searchCategory('игры', this)">Игры</div>
       <div class="chip" onclick="searchCategory('обучение', this)">Обучение</div>
       <div class="chip" onclick="searchCategory('фильмы', this)">Фильмы</div>
+      <div class="chip" onclick="searchCategory('shorts', this)">Shorts</div>
     </div>
-    <div id="homeScreen" class="grid">
+    <div id="homeGrid" class="grid">
       <div class="loading">Загружаем видео...</div>
     </div>
   </div>
 
-  <div id="shortsScreen" style="display:none; padding:12px;"></div>
-
-  <div id="savedScreen">
-    <h2>Сохранённые видео</h2>
-    <div id="savedList" style="margin-top:14px;"></div>
+  <!-- SHORTS -->
+  <div id="shortsScreen" class="screen">
+    <h2>Shorts</h2>
+    <div id="shortsList" class="shorts-wrap"><div class="loading">Загружаем Shorts...</div></div>
   </div>
 
-  <div id="profileScreen">
-    <div class="profile-center">
-      <div class="avatar" id="avatarLetter">N</div>
-      <h2 id="profileName">Мой профиль</h2>
+  <!-- СОХРАНЁННЫЕ -->
+  <div id="savedScreen" class="screen">
+    <h2>⭐ Сохранённые</h2>
+    <div id="savedList"></div>
+  </div>
+
+  <!-- ИСТОРИЯ -->
+  <div id="historyScreen" class="screen">
+    <h2>🕒 История просмотров</h2>
+    <div id="historyList"></div>
+    <button class="btn" style="width:100%; margin-top:12px;" onclick="clearHistory()">Очистить историю</button>
+  </div>
+
+  <!-- ПРОФИЛЬ -->
+  <div id="profileScreen" class="screen">
+    <div class="profile-header">
+      <div class="avatar-big" id="profileAvatar">N</div>
+      <div class="profile-name" id="profileName">Имя</div>
+      <div class="profile-handle" id="profileHandle">@username</div>
+      <div class="profile-bio" id="profileBio">Мой канал в TukTub</div>
+      <div class="profile-stats">
+        <div class="stat"><b id="statSaved">0</b><span>Сохранено</span></div>
+        <div class="stat"><b id="statHistory">0</b><span>История</span></div>
+      </div>
+      <div style="display:flex; gap:8px; justify-content:center; margin-top:14px; flex-wrap:wrap;">
+        <button class="btn accent" onclick="document.getElementById('avatarInput').click()">📷 Аватар</button>
+        <button class="btn" onclick="resetAvatar()">Сбросить фото</button>
+        <button class="btn" onclick="copyMyLink()">🔗 Копировать ссылку</button>
+      </div>
+      <input type="file" id="avatarInput" accept="image/*" style="display:none" onchange="changeAvatar(event)">
     </div>
+
     <div class="setting-box">
-      <label>Твоё имя</label>
-      <input id="nameInput" placeholder="Введи имя" oninput="saveName(this.value)">
+      <label>Отображаемое имя</label>
+      <input id="editName" placeholder="Имя">
+      <label>Никнейм (@username)</label>
+      <input id="editUsername" placeholder="username">
+      <label>Ссылка на канал / приглашение</label>
+      <input id="editLink" placeholder="t.me/channel">
+      <label>О себе</label>
+      <input id="editBio" placeholder="Пара слов о себе">
+      <button class="btn accent" style="width:100%; margin-top:6px;" onclick="saveProfileData()">💾 Сохранить изменения</button>
     </div>
+
     <div class="setting-box">
       <label>Цвет приложения</label>
       <div class="color-row">
-        <div class="color-dot" style="background:#ff2a55" onclick="setAccent('#ff2a55', this)"></div>
-        <div class="color-dot" style="background:#00c6ff" onclick="setAccent('#00c6ff', this)"></div>
-        <div class="color-dot" style="background:#00e676" onclick="setAccent('#00e676', this)"></div>
-        <div class="color-dot" style="background:#ffab00" onclick="setAccent('#ffab00', this)"></div>
-        <div class="color-dot" style="background:#aa00ff" onclick="setAccent('#aa00ff', this)"></div>
+        <div class="color-dot" data-color="#ff2a55" style="background:#ff2a55" onclick="setAccent('#ff2a55', this)"></div>
+        <div class="color-dot" data-color="#00c6ff" style="background:#00c6ff" onclick="setAccent('#00c6ff', this)"></div>
+        <div class="color-dot" data-color="#00e676" style="background:#00e676" onclick="setAccent('#00e676', this)"></div>
+        <div class="color-dot" data-color="#ffab00" style="background:#ffab00" onclick="setAccent('#ffab00', this)"></div>
+        <div class="color-dot" data-color="#aa00ff" style="background:#aa00ff" onclick="setAccent('#aa00ff', this)"></div>
       </div>
     </div>
-    <div class="setting-box">
-      <label>История просмотров</label>
-      <div id="historyList"></div>
-      <button class="btn" style="margin-top:10px; width:100%;" onclick="clearHistory()">Очистить историю</button>
-    </div>
+
+    <button class="btn" style="width:100%; margin-top:14px; color:#ff6b6b;" onclick="logout()">Выйти из профиля</button>
   </div>
 
+  <!-- ЭКРАН КАНАЛА (АВТОРА ВИДЕО) -->
+  <div id="channelScreen">
+    <div class="channel-banner"></div>
+    <div class="player-topbar" style="background:transparent; position:relative;">
+      <button class="backBtn" onclick="closeChannel()">← Назад</button>
+    </div>
+    <div class="channel-info">
+      <div class="channel-avatar" id="channelAvatar">A</div>
+      <div class="channel-name" id="channelName">Автор</div>
+      <div class="channel-sub" id="channelSub">Канал в TukTub</div>
+    </div>
+    <div id="channelVideos" class="grid"></div>
+  </div>
+
+  <!-- ПЛЕЕР -->
   <div id="playerScreen">
-    <button class="backBtn" onclick="closePlayer()">← Назад</button>
+    <div class="player-topbar">
+      <button class="backBtn" onclick="closePlayer()">← Назад</button>
+    </div>
     <div id="playerHolder"></div>
     <div class="playerTitle" id="playerTitle"></div>
-    <div class="playerSub" id="playerSub"></div>
+    <div class="channel-pill" id="channelPill" onclick="openChannelFromPlayer()">
+      <span id="pillAvatar">A</span>
+      <span id="pillUploader">Автор</span>
+    </div>
     <div class="actions">
       <select id="qualitySelect" class="quality-select"></select>
       <button id="downloadBtn" class="btn accent" onclick="downloadCurrent()">⬇ Скачать</button>
@@ -117,35 +369,207 @@
     </div>
   </div>
 
-  <div class="nav">
-    <div id="navHome" class="active" onclick="showHome()">🏠<br>Главная</div>
-    <div id="navShorts" onclick="showShorts()">📱<br>Shorts</div>
-    <div id="navSaved" onclick="showSaved()">⭐<br>Сохранённые</div>
-    <div id="navProfile" onclick="showProfile()">👤<br>Профиль</div>
+  <!-- НИЖНЯЯ ПАНЕЛЬ -->
+  <div class="nav" id="bottomNav">
+    <div class="nav-item active" id="navHome" onclick="showScreen('home')"><span class="ico">🏠</span>Главная</div>
+    <div class="nav-item" id="navShorts" onclick="showScreen('shorts')"><span class="ico">⚡</span>Shorts</div>
+    <div class="nav-item" id="navSaved" onclick="showScreen('saved')"><span class="ico">⭐</span>Сохр.</div>
+    <div class="nav-item" id="navHistory" onclick="showScreen('history')"><span class="ico">🕒</span>История</div>
+    <div class="nav-item" id="navProfile" onclick="showScreen('profile')"><span class="ico">👤</span>Профиль</div>
   </div>
 
   <script>
+    // ================= API =================
     let PIPED_APIS = [
       'https://pipedapi.kavin.rocks',
       'https://pipedapi.adminforge.de',
       'https://pipedapi.drgns.space',
       'https://pipedapi.ducks.party',
-      'https://pipedapi.nosebs.ru',
       'https://api.piped.private.coffee'
     ];
     const INVIDIOUS_APIS = [
       'https://inv.nadeko.net',
       'https://invidious.nerdvpn.de',
-      'https://yewtu.be',
-      'https://iv.melmac.space'
+      'https://yewtu.be'
     ];
-
     const videoCache = {};
-    let currentAccent = localStorage.getItem('tuktup_accent') || '#ff2a55';
+    let apiReady = false;
     let currentVideo = null;
     let currentStreams = [];
-    let apiReady = false;
 
+    // ================= АВТОРИЗАЦИЯ =================
+    let authMode = 'register'; // register | login
+
+    function getUser() {
+      try { return JSON.parse(localStorage.getItem('tuktup_user') || 'null'); }
+      catch (e) { return null; }
+    }
+
+    function toggleAuthMode() {
+      authMode = authMode === 'register' ? 'login' : 'register';
+      document.getElementById('authActionBtn').innerText = authMode === 'register' ? 'Создать профиль' : 'Войти';
+      document.getElementById('authSubtitle').innerText = authMode === 'register' ? 'Создай свой профиль, чтобы начать' : 'Войди в свой профиль';
+      document.getElementById('authSwitch').innerText = authMode === 'register' ? 'Уже есть профиль? Войти' : 'Нет профиля? Создать';
+    }
+
+    function handleAuth() {
+      const name = document.getElementById('regName').value.trim();
+      const username = document.getElementById('regUsername').value.trim().replace(/^@/, '');
+      const link = document.getElementById('regLink').value.trim();
+      const pass = document.getElementById('regPass').value.trim();
+      const existing = getUser();
+
+      if (authMode === 'register') {
+        if (!name || !username || !pass) return alert('Заполни имя, никнейм и пароль');
+        const user = {
+          displayName: name,
+          username,
+          link: link || ('tuktup.app/' + username),
+          pass,
+          bio: 'Мой канал в TukTub',
+          avatar: ''
+        };
+        localStorage.setItem('tuktup_user', JSON.stringify(user));
+      } else {
+        if (!existing) return alert('Профиля ещё нет — сначала создай его');
+        if (username && existing.username !== username) return alert('Неверный никнейм');
+        if (pass && existing.pass !== pass) return alert('Неверный пароль');
+      }
+      closeAuth();
+    }
+
+    function closeAuth() {
+      document.getElementById('authScreen').style.display = 'none';
+      syncUserUI();
+      showScreen('home');
+      loadTrending(document.querySelector('.chip'));
+    }
+
+    function logout() {
+      if (!confirm('Выйти из профиля?')) return;
+      localStorage.removeItem('tuktup_user');
+      document.getElementById('authScreen').style.display = 'flex';
+    }
+
+    function syncUserUI() {
+      const u = getUser();
+      if (!u) return;
+      const initial = (u.displayName || 'N')[0].toUpperCase();
+      const avatarHTML = u.avatar ? `<img src="${u.avatar}">` : initial;
+
+      document.getElementById('topAvatar').innerHTML = avatarHTML;
+      document.getElementById('profileAvatar').innerHTML = avatarHTML;
+      document.getElementById('profileName').innerText = u.displayName || 'Имя';
+      document.getElementById('profileHandle').innerText = '@' + (u.username || 'user');
+      document.getElementById('profileBio').innerText = u.bio || 'Мой канал в TukTub';
+
+      document.getElementById('editName').value = u.displayName || '';
+      document.getElementById('editUsername').value = u.username || '';
+      document.getElementById('editLink').value = u.link || '';
+      document.getElementById('editBio').value = u.bio || '';
+
+      document.getElementById('statSaved').innerText = JSON.parse(localStorage.getItem('tuktup_saved') || '[]').length;
+      document.getElementById('statHistory').innerText = JSON.parse(localStorage.getItem('tuktup_history') || '[]').length;
+    }
+
+    function saveProfileData() {
+      const u = getUser();
+      if (!u) return;
+      const name = document.getElementById('editName').value.trim();
+      const username = document.getElementById('editUsername').value.trim().replace(/^@/, '');
+      const link = document.getElementById('editLink').value.trim();
+      const bio = document.getElementById('editBio').value.trim();
+      if (!name || !username) return alert('Имя и никнейм не могут быть пустыми');
+      u.displayName = name;
+      u.username = username;
+      u.link = link || ('tuktup.app/' + username);
+      u.bio = bio || 'Мой канал в TukTub';
+      localStorage.setItem('tuktup_user', JSON.stringify(u));
+      syncUserUI();
+      alert('Профиль сохранён!');
+    }
+
+    function copyMyLink() {
+      const u = getUser();
+      if (!u) return;
+      const link = u.link || ('tuktup.app/' + u.username);
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(link).then(() => alert('Ссылка скопирована: ' + link));
+      } else {
+        alert('Твоя ссылка: ' + link);
+      }
+    }
+
+    function changeAvatar(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const size = 200;
+          canvas.width = size; canvas.height = size;
+          const ctx = canvas.getContext('2d');
+          const minSide = Math.min(img.width, img.height);
+          const sx = (img.width - minSide) / 2;
+          const sy = (img.height - minSide) / 2;
+          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+          const u = getUser();
+          if (u) {
+            u.avatar = dataUrl;
+            localStorage.setItem('tuktup_user', JSON.stringify(u));
+            syncUserUI();
+          }
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function resetAvatar() {
+      const u = getUser();
+      if (!u) return;
+      u.avatar = '';
+      localStorage.setItem('tuktup_user', JSON.stringify(u));
+      syncUserUI();
+    }
+
+    // ================= ТЕМА =================
+    function applyTheme() {
+      const accent = localStorage.getItem('tuktup_accent') || '#ff2a55';
+      document.documentElement.style.setProperty('--accent', accent);
+      document.querySelectorAll('.color-dot').forEach(d => {
+        d.classList.toggle('active', d.dataset.color === accent);
+      });
+    }
+
+    function setAccent(color, el) {
+      localStorage.setItem('tuktup_accent', color);
+      applyTheme();
+    }
+
+    // ================= НАВИГАЦИЯ =================
+    function showScreen(name) {
+      closePlayer();
+      document.getElementById('channelScreen').style.display = 'none';
+      ['home','shorts','saved','history','profile'].forEach(s => {
+        const el = document.getElementById(s + 'Screen');
+        if (el) el.style.display = (s === name) ? 'block' : 'none';
+      });
+      document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+      const navMap = { home:'navHome', shorts:'navShorts', saved:'navSaved', history:'navHistory', profile:'navProfile' };
+      const navEl = document.getElementById(navMap[name]);
+      if (navEl) navEl.classList.add('active');
+
+      if (name === 'saved') renderSaved();
+      if (name === 'history') renderHistory();
+      if (name === 'profile') syncUserUI();
+      if (name === 'shorts' && !document.getElementById('shortsList').dataset.loaded) loadShorts();
+    }
+
+    // ================= API ЗАПРОСЫ =================
     async function loadPublicInstances() {
       if (apiReady) return;
       apiReady = true;
@@ -159,16 +583,6 @@
           PIPED_APIS = [...new Set([...healthy, ...PIPED_APIS])];
         }
       } catch (e) {}
-    }
-
-    function applySettings() {
-      document.documentElement.style.setProperty('--accent', currentAccent);
-      const savedName = localStorage.getItem('tuktup_name') || '';
-      if (savedName) {
-        document.getElementById('profileName').innerText = savedName;
-        document.getElementById('avatarLetter').innerText = savedName[0].toUpperCase();
-        document.getElementById('nameInput').value = savedName;
-      }
     }
 
     async function fetchApi(path) {
@@ -220,10 +634,10 @@
       return m + ':' + (s < 10 ? '0' + s : s);
     }
 
-    function renderVideos(videos) {
-      const home = document.getElementById('homeScreen');
+    function renderVideoCards(videos, containerId) {
+      const box = document.getElementById(containerId);
       if (!videos || videos.length === 0) {
-        home.innerHTML = '<div class="loading">Ничего не найдено</div>';
+        box.innerHTML = '<div class="loading">Ничего не найдено</div>';
         return;
       }
       let html = '';
@@ -231,40 +645,43 @@
         const info = normalizeVideo(v);
         if (!info) return;
         html += `
-          <div class="card" onclick="playVideo('${info.id}')">
-            <div class="thumb-wrap">
+          <div class="card">
+            <div class="thumb-wrap" onclick="playVideo('${info.id}')">
               <img class="thumb" src="${info.thumbnail}" alt="">
               <span class="duration">${formatDuration(info.duration)}</span>
             </div>
             <div class="info">
-              <div class="title">${info.title}</div>
-              <div class="sub">${info.uploader} • ${Number(info.views).toLocaleString()} просм.</div>
+              <div class="title" onclick="playVideo('${info.id}')">${info.title}</div>
+              <div class="sub">
+                <span class="uploader-link" onclick="openChannel('${info.uploader.replace(/'/g,"")}')">${info.uploader}</span>
+                • ${Number(info.views).toLocaleString()} просм.
+              </div>
             </div>
           </div>`;
       });
-      home.innerHTML = html || '<div class="loading">Ничего не найдено</div>';
+      box.innerHTML = html || '<div class="loading">Ничего не найдено</div>';
     }
 
     async function loadTrending(chipEl) {
       if (chipEl) setActiveChip(chipEl);
-      document.getElementById('homeScreen').innerHTML = '<div class="loading">Загружаем видео...</div>';
+      document.getElementById('homeGrid').innerHTML = '<div class="loading">Загружаем видео...</div>';
       try {
         const data = await fetchApi('/trending?region=RU');
-        renderVideos(Array.isArray(data) ? data : (data.items || []));
+        renderVideoCards(Array.isArray(data) ? data : (data.items || []), 'homeGrid');
       } catch (e) {
-        document.getElementById('homeScreen').innerHTML = '<div class="loading">Нет сети или API недоступно.<br>Включи VPN и нажми «Все» ещё раз.</div>';
+        document.getElementById('homeGrid').innerHTML = '<div class="loading">Нет сети или API недоступно.<br>Попробуй поиск или включи VPN.</div>';
       }
     }
 
     async function doSearch() {
       const q = document.getElementById('searchInput').value.trim();
       if (!q) return loadTrending(document.querySelector('.chip'));
-      document.getElementById('homeScreen').innerHTML = '<div class="loading">Ищем...</div>';
+      document.getElementById('homeGrid').innerHTML = '<div class="loading">Ищем...</div>';
       try {
         const data = await fetchApi('/search?q=' + encodeURIComponent(q) + '&filter=videos');
-        renderVideos(Array.isArray(data) ? data : (data.items || []));
+        renderVideoCards(Array.isArray(data) ? data : (data.items || []), 'homeGrid');
       } catch (e) {
-        document.getElementById('homeScreen').innerHTML = '<div class="loading">Ошибка поиска. Попробуй позже.</div>';
+        document.getElementById('homeGrid').innerHTML = '<div class="loading">Ошибка поиска. Попробуй позже.</div>';
       }
     }
 
@@ -279,24 +696,20 @@
       if (active) active.classList.add('active');
     }
 
-    function setNav(activeId) {
-      ['navHome','navShorts','navSaved','navProfile'].forEach(id => {
-        document.getElementById(id).classList.toggle('active', id === activeId);
-      });
-    }
-
+    // ================= ПЛЕЕР =================
     async function playVideo(id) {
       const info = videoCache[id];
       if (!info) return;
       currentVideo = info;
       currentStreams = [];
       document.getElementById('playerTitle').innerText = info.title;
-      document.getElementById('playerSub').innerText = info.uploader;
+      document.getElementById('pillUploader').innerText = info.uploader;
+      document.getElementById('pillAvatar').innerText = (info.uploader || 'A')[0].toUpperCase();
       document.getElementById('qualitySelect').innerHTML = '';
       document.getElementById('downloadBtn').style.display = 'none';
 
       const holder = document.getElementById('playerHolder');
-      holder.innerHTML = '<div class="loading" style="color:#fff">Загружаем плеер...</div>';
+      holder.innerHTML = '<div class="loading">Загружаем видео...</div>';
       document.getElementById('playerScreen').style.display = 'block';
 
       addToHistory(info);
@@ -304,6 +717,7 @@
 
       try {
         const data = await fetchApi('/streams/' + id);
+        // Берём только комбинированные потоки (видео+звук) в mp4
         let streams = (data.videoStreams || [])
           .filter(s => !s.videoOnly && s.mimeType && s.mimeType.includes('mp4') && s.url)
           .map(s => ({ url: s.url, quality: s.quality || 'auto' }));
@@ -330,7 +744,7 @@
           document.getElementById('qualitySelect').style.display = 'none';
         }
       } catch (e) {
-        holder.innerHTML = `<div class="loading" style="color:#fff">Поток не найден, включаем резервный плеер...</div><iframe src="https://www.youtube.com/embed/${id}" allowfullscreen></iframe>`;
+        holder.innerHTML = `<div class="loading">Прямой поток не найден, включаем резерв...</div><iframe src="https://www.youtube.com/embed/${id}" allowfullscreen></iframe>`;
         document.getElementById('qualitySelect').style.display = 'none';
       }
     }
@@ -342,12 +756,18 @@
       const safeName = (currentVideo.title || 'video').replace(/[\\/:*?"<>|]/g, '').trim().slice(0, 50) + '.mp4';
       if (window.AndroidDownloader && window.AndroidDownloader.download) {
         window.AndroidDownloader.download(url, safeName);
-        alert('Скачивание пошло! Смотри шторку уведомлений и папку «Загрузки».');
+        alert('Скачивание пошло! Проверь шторку и папку «Загрузки».');
       } else {
         window.open(url, '_blank');
       }
     }
 
+    function closePlayer() {
+      document.getElementById('playerScreen').style.display = 'none';
+      document.getElementById('playerHolder').innerHTML = '';
+    }
+
+    // ================= СОХРАНЁННЫЕ / ИСТОРИЯ =================
     function toggleSaveCurrent() {
       if (!currentVideo) return;
       let saved = JSON.parse(localStorage.getItem('tuktup_saved') || '[]');
@@ -356,6 +776,7 @@
       else saved.unshift(currentVideo);
       localStorage.setItem('tuktup_saved', JSON.stringify(saved));
       updateSaveBtn();
+      syncUserUI();
     }
 
     function updateSaveBtn() {
@@ -367,39 +788,6 @@
       btn.classList.toggle('saved', exists);
     }
 
-    function closePlayer() {
-      document.getElementById('playerScreen').style.display = 'none';
-      document.getElementById('playerHolder').innerHTML = '';
-    }
-
-    function hideAllScreens() {
-      closePlayer();
-      document.getElementById('homeWrapper').style.display = 'none';
-      document.getElementById('shortsScreen').style.display = 'none';
-      document.getElementById('savedScreen').style.display = 'none';
-      document.getElementById('profileScreen').style.display = 'none';
-    }
-
-    function showHome() {
-      hideAllScreens();
-      document.getElementById('homeWrapper').style.display = 'block';
-      setNav('navHome');
-    }
-
-    function showProfile() {
-      hideAllScreens();
-      document.getElementById('profileScreen').style.display = 'block';
-      setNav('navProfile');
-      renderHistory();
-    }
-
-    function showSaved() {
-      hideAllScreens();
-      document.getElementById('savedScreen').style.display = 'block';
-      setNav('navSaved');
-      renderSaved();
-    }
-
     function renderSaved() {
       const list = document.getElementById('savedList');
       const saved = JSON.parse(localStorage.getItem('tuktup_saved') || '[]');
@@ -409,48 +797,20 @@
       }
       saved.forEach(s => videoCache[s.id] = s);
       list.innerHTML = saved.map(s => `
-        <div class="saved-item" onclick="playVideo('${s.id}')">
+        <div class="list-item" onclick="playVideo('${s.id}')">
           <img src="${s.thumbnail}" alt="">
-          <div class="saved-item-info">
+          <div class="list-info">
             <div class="title">${s.title}</div>
             <div class="sub">${s.uploader}</div>
           </div>
         </div>`).join('');
     }
 
-    async function showShorts() {
-      hideAllScreens();
-      const screen = document.getElementById('shortsScreen');
-      screen.style.display = 'block';
-      setNav('navShorts');
-      screen.innerHTML = '<div class="loading">Загружаем Shorts...</div>';
-      try {
-        const data = await fetchApi('/search?q=shorts&filter=videos');
-        const items = (Array.isArray(data) ? data : (data.items || [])).map(normalizeVideo).filter(Boolean);
-        if (!items.length) {
-          screen.innerHTML = '<div class="loading">Shorts не найдены</div>';
-          return;
-        }
-        screen.innerHTML = items.slice(0, 15).map(v => `
-          <div class="card" style="margin-bottom:12px;" onclick="playVideo('${v.id}')">
-            <div class="thumb-wrap">
-              <img class="thumb" src="${v.thumbnail}" alt="">
-            </div>
-            <div class="info">
-              <div class="title">${v.title}</div>
-              <div class="sub">${v.uploader}</div>
-            </div>
-          </div>`).join('');
-      } catch (e) {
-        screen.innerHTML = '<div class="loading">Ошибка загрузки Shorts</div>';
-      }
-    }
-
     function addToHistory(info) {
       let hist = JSON.parse(localStorage.getItem('tuktup_history') || '[]');
       hist = hist.filter(h => h.id !== info.id);
       hist.unshift(info);
-      if (hist.length > 30) hist = hist.slice(0, 30);
+      if (hist.length > 40) hist = hist.slice(0, 40);
       localStorage.setItem('tuktup_history', JSON.stringify(hist));
     }
 
@@ -458,36 +818,109 @@
       const list = document.getElementById('historyList');
       const hist = JSON.parse(localStorage.getItem('tuktup_history') || '[]');
       if (!hist.length) {
-        list.innerHTML = '<div style="color:#666;font-size:13px;">Пока пусто</div>';
+        list.innerHTML = '<div class="loading">История пуста</div>';
         return;
       }
       hist.forEach(h => videoCache[h.id] = h);
-      list.innerHTML = hist.map(h => `<div class="history-item" onclick="playVideo('${h.id}')">${h.title}</div>`).join('');
+      list.innerHTML = hist.map(h => `
+        <div class="history-row" onclick="playVideo('${h.id}')">
+          <div>${h.title}</div>
+          <span>${h.uploader}</span>
+        </div>`).join('');
     }
 
     function clearHistory() {
       localStorage.removeItem('tuktup_history');
       renderHistory();
+      syncUserUI();
     }
 
-    function saveName(val) {
-      localStorage.setItem('tuktup_name', val);
-      if (val) {
-        document.getElementById('profileName').innerText = val;
-        document.getElementById('avatarLetter').innerText = val[0].toUpperCase();
+    // ================= SHORTS =================
+    async function loadShorts() {
+      const box = document.getElementById('shortsList');
+      box.dataset.loaded = '1';
+      box.innerHTML = '<div class="loading">Загружаем Shorts...</div>';
+      try {
+        const data = await fetchApi('/search?q=shorts&filter=videos');
+        const items = (Array.isArray(data) ? data : (data.items || [])).map(normalizeVideo).filter(Boolean);
+        if (!items.length) {
+          box.innerHTML = '<div class="loading">Shorts не найдены</div>';
+          return;
+        }
+        box.innerHTML = items.slice(0, 12).map(v => `
+          <div class="short-card" id="short-${v.id}">
+            <img src="${v.thumbnail}" alt="" onclick="loadShortInline('${v.id}')">
+            <div class="short-play" onclick="loadShortInline('${v.id}')">▶</div>
+            <div class="short-meta">
+              <div class="title" onclick="playVideo('${v.id}')">${v.title}</div>
+              <div class="sub">${v.uploader}</div>
+            </div>
+          </div>`).join('');
+      } catch (e) {
+        box.innerHTML = '<div class="loading">Ошибка загрузки Shorts</div>';
       }
     }
 
-    function setAccent(color, el) {
-      currentAccent = color;
-      localStorage.setItem('tuktup_accent', color);
-      document.documentElement.style.setProperty('--accent', color);
-      document.querySelectorAll('.color-dot').forEach(d => d.classList.remove('active'));
-      if (el) el.classList.add('active');
+    async function loadShortInline(id) {
+      const card = document.getElementById('short-' + id);
+      if (!card) return;
+      card.innerHTML = '<div class="loading" style="color:#fff">Загружаем...</div>';
+      try {
+        const data = await fetchApi('/streams/' + id);
+        const stream = (data.videoStreams || []).find(s => !s.videoOnly && s.mimeType && s.mimeType.includes('mp4') && s.url)
+                    || (data.videoStreams || []).find(s => s.url);
+        if (stream && stream.url) {
+          card.innerHTML = `<video controls autoplay loop playsinline src="${stream.url}"></video>`;
+        } else {
+          playVideo(id);
+        }
+      } catch (e) {
+        playVideo(id);
+      }
     }
 
-    applySettings();
-    loadTrending(document.querySelector('.chip'));
+    // ================= ЭКРАН КАНАЛА (АВТОРА) =================
+    let currentChannelName = '';
+    function openChannel(uploader) {
+      if (!uploader) return;
+      currentChannelName = uploader;
+      document.getElementById('channelName').innerText = uploader;
+      document.getElementById('channelSub').innerText = 'Канал в TukTub • @' + uploader.toLowerCase().replace(/\s+/g,'');
+      document.getElementById('channelAvatar').innerText = uploader[0].toUpperCase();
+      document.getElementById('channelVideos').innerHTML = '<div class="loading">Загружаем видео канала...</div>';
+      document.getElementById('channelScreen').style.display = 'block';
+      loadChannelVideos(uploader);
+    }
+
+    function openChannelFromPlayer() {
+      if (currentVideo) openChannel(currentVideo.uploader);
+    }
+
+    function closeChannel() {
+      document.getElementById('channelScreen').style.display = 'none';
+    }
+
+    async function loadChannelVideos(uploader) {
+      try {
+        const data = await fetchApi('/search?q=' + encodeURIComponent(uploader) + '&filter=videos');
+        renderVideoCards(Array.isArray(data) ? data : (data.items || []), 'channelVideos');
+      } catch (e) {
+        document.getElementById('channelVideos').innerHTML = '<div class="loading">Не удалось загрузить видео канала</div>';
+      }
+    }
+
+    // ================= СТАРТ =================
+    (function init() {
+      applyTheme();
+      const user = getUser();
+      if (user) {
+        document.getElementById('authScreen').style.display = 'none';
+        syncUserUI();
+        loadTrending(document.querySelector('.chip'));
+      } else {
+        document.getElementById('authScreen').style.display = 'flex';
+      }
+    })();
   </script>
 </body>
 </html>
