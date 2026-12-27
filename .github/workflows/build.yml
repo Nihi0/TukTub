@@ -36,18 +36,73 @@ jobs:
           cd app
           cordova platform add android@15.0.0
 
+          # Рисуем иконку
           convert -size 432x432 xc:'#0f0f0f' \
             -fill '#ff2a55' -draw "roundrectangle 36,36 396,396 70,70" \
             -fill white -draw "rectangle 150,110 282,150" \
             -draw "rectangle 196,110 236,330" /tmp/icon.png
 
+          # Убираем конфликтные папки v26 и xml, чтобы не было Duplicate resources
           RES=platforms/android/app/src/main/res
-          for DIR in $RES/mipmap-*; do
-            if [ -d "$DIR" ]; then
-              cp /tmp/icon.png "$DIR/ic_launcher.png"
-              cp /tmp/icon.png "$DIR/ic_launcher_round.png" 2>/dev/null || true
-            fi
+          rm -rf $RES/mipmap-anydpi* $RES/mipmap-*-v26
+          rm -f $RES/mipmap-*/ic_launcher.xml $RES/mipmap-*/ic_launcher_round.xml
+
+          # Кладём иконку в стандартные 5 папок
+          for SPEC in "mdpi:48" "hdpi:72" "xhdpi:96" "xxhdpi:144" "xxxhdpi:192"; do
+            D=${SPEC%%:*}
+            S=${SPEC##*:}
+            mkdir -p $RES/mipmap-$D
+            convert /tmp/icon.png -resize ${S}x${S} $RES/mipmap-$D/ic_launcher.png
+            convert /tmp/icon.png -resize ${S}x${S} $RES/mipmap-$D/ic_launcher_round.png
           done
+
+          # Нативное скачивание в папку Загрузки
+          mkdir -p platforms/android/app/src/main/java/com/tuktup/app
+          cat << 'EOF' > platforms/android/app/src/main/java/com/tuktup/app/MainActivity.java
+          package com.tuktup.app;
+
+          import android.content.Context;
+          import android.os.Bundle;
+          import android.webkit.WebView;
+          import android.app.DownloadManager;
+          import android.net.Uri;
+          import android.os.Environment;
+          import android.webkit.JavascriptInterface;
+          import org.apache.cordova.*;
+
+          public class MainActivity extends CordovaActivity {
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+                  Bundle extras = getIntent().getExtras();
+                  if (extras != null && extras.getBoolean("cdvStartInBackground", false)) {
+                      moveTaskToBack(true);
+                  }
+                  loadUrl(launchUrl);
+
+                  WebView webView = (WebView) appView.getView();
+                  webView.addJavascriptInterface(new DownloadBridge(this), "AndroidDownloader");
+              }
+
+              public static class DownloadBridge {
+                  private final Context context;
+                  public DownloadBridge(Context context) {
+                      this.context = context;
+                  }
+
+                  @JavascriptInterface
+                  public void download(String url, String filename) {
+                      DownloadManager dm = (DownloadManager) context.getSystemService(Context.DOWNLOAD_SERVICE);
+                      DownloadManager.Request req = new DownloadManager.Request(Uri.parse(url));
+                      req.setTitle(filename);
+                      req.setDescription("TukTub");
+                      req.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+                      req.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, filename);
+                      dm.enqueue(req);
+                  }
+              }
+          }
+          EOF
 
           cordova build android
 
