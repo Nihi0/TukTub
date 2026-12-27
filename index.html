@@ -13,14 +13,14 @@
       --text: #ffffff;
       --muted: #9a9aa5;
       --radius: 16px;
-      --anim-speed: 1; /* Переменная скорости анимаций */
+      --anim-speed: 1;
     }
     * { margin: 0; padding: 0; box-sizing: border-box; font-family: system-ui, -apple-system, Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
     body { background: var(--bg); color: var(--text); padding-bottom: 86px; overflow-x: hidden; }
 
-    /* Анимации с учётом скорости */
-    .card, .btn, .nav-item, .chip {
-      transition: transform calc(0.18s * var(--anim-speed)), background calc(0.18s * var(--anim-speed)), box-shadow calc(0.18s * var(--anim-speed));
+    /* Управление скоростью анимаций */
+    .card, .btn, .nav-item, .chip, .list-item, .screen {
+      transition: transform calc(0.18s / var(--anim-speed)), background calc(0.18s / var(--anim-speed)), opacity calc(0.18s / var(--anim-speed));
     }
 
     /* Авторизация */
@@ -55,7 +55,6 @@
     /* Сетка видео */
     .grid { display: grid; gap: 18px; padding: 6px 14px 20px; }
     .card { background: var(--surface); border-radius: var(--radius); overflow: hidden; border: 1px solid #202027; }
-    .card:hover { transform: scale(1.01); box-shadow: 0 4px 14px rgba(0,0,0,0.4); }
     .thumb-wrap { position: relative; aspect-ratio: 16/9; background: #1c1c22; cursor: pointer; }
     .thumb { width: 100%; height: 100%; object-fit: cover; display: block; }
     .duration { position: absolute; bottom: 8px; right: 8px; background: rgba(0,0,0,0.85); padding: 3px 7px; border-radius: 6px; font-size: 12px; font-weight: bold; }
@@ -65,37 +64,23 @@
     .uploader-link { color: #d8d8e2; font-weight: 600; cursor: pointer; }
     .loading { text-align: center; padding: 40px 20px; color: var(--muted); font-size: 14px; }
 
-    /* Нижняя панель (3 вкладки) */
+    /* Нижняя панель */
     .nav { position: fixed; bottom: 12px; left: 12px; right: 12px; height: 64px; background: rgba(24,24,29,0.96); backdrop-filter: blur(14px); border-radius: 22px; border: 1px solid #2a2a33; display: flex; align-items: center; justify-content: space-around; z-index: 40; box-shadow: 0 8px 24px rgba(0,0,0,0.5); }
     .nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 11px; color: var(--muted); cursor: pointer; padding: 6px 0; }
     .nav-item .ico { font-size: 20px; line-height: 1; }
     .nav-item.active { color: var(--accent); font-weight: 700; }
-    .nav-item:hover { background: rgba(255,255,255,0.06); border-radius: 14px; }
 
     /* Плеер */
     #playerScreen { display: none; position: fixed; inset: 0; background: #000; z-index: 60; overflow-y: auto; padding-bottom: 40px; }
     .player-topbar { position: sticky; top: 0; background: rgba(0,0,0,0.88); backdrop-filter: blur(8px); padding: 12px 14px; display: flex; align-items: center; gap: 12px; z-index: 65; }
     .backBtn { background: var(--surface2); color: #fff; border: none; padding: 9px 14px; border-radius: 12px; font-size: 14px; cursor: pointer; font-weight: 600; }
-    #playerHolder { position: relative; overflow: hidden; background: #000; }
-    #playerHolder video, #playerHolder iframe { width: 100%; aspect-ratio: 16/9; background: #000; border: none; display: block; }
-    /* CSS-обрезка iframe, чтобы скрыть логотип YouTube и "Watch on YouTube" */
-    #playerHolder iframe.crop-logo {
-      height: calc(100% + 20px); /* Увеличиваем высоту */
-      margin-top: -10px; /* Смещаем вверх */
-      pointer-events: none; /* Чтобы клики проходили к обёртке, если нужно */
-    }
-    #playerHolder .iframe-wrap {
-      position: relative; width: 100%; aspect-ratio: 16/9; overflow: hidden; background: #000;
-    }
-    #playerHolder .iframe-wrap iframe {
-      position: absolute; top: -10%; left: -5%; width: 110%; height: 120%;
-    }
+    #playerHolder { position: relative; width: 100%; aspect-ratio: 16/9; background: #000; overflow: hidden; }
+    #playerHolder video { width: 100%; height: 100%; background: #000; display: block; }
     .playerTitle { padding: 14px 14px 6px; font-size: 17px; font-weight: 800; line-height: 1.3; }
     .channel-pill { display: inline-flex; align-items: center; gap: 8px; background: var(--surface); padding: 6px 12px; border-radius: 20px; margin: 0 14px 12px; font-size: 13px; font-weight: 600; cursor: pointer; border: 1px solid #2a2a33; }
     .pill-avatar { width: 24px; height: 24px; border-radius: 50%; background: var(--accent); display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; }
     .actions { padding: 0 14px 24px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     .btn { background: var(--surface2); color: #fff; border: none; padding: 10px 14px; border-radius: 12px; font-size: 14px; cursor: pointer; font-weight: 600; }
-    .btn:hover { background: #2f2f38; }
     .btn.accent { background: var(--accent); }
     .btn.saved { background: #00e676; color: #000; }
     .btn.liked { background: #2e7d32; color: #fff; }
@@ -131,42 +116,18 @@
     .list-info .title { font-size: 14px; margin-bottom: 4px; }
     .history-row { padding: 10px 4px; border-bottom: 1px solid #22222a; font-size: 14px; cursor: pointer; display: flex; justify-content: space-between; gap: 10px; }
     .history-row span { color: var(--muted); font-size: 12px; }
-    .delete-btn {
-      background: transparent; border: none; color: #ff6b6b; font-size: 18px; cursor: pointer;
-      padding: 0 6px; line-height: 1;
-    }
+    .delete-btn { background: transparent; border: none; color: #ff6b6b; font-size: 18px; cursor: pointer; padding: 0 6px; line-height: 1; }
 
-    /* Shorts (вертикальная лента) */
+    /* Shorts */
     #shortsScreen { padding: 0; }
-    #shortsList {
-      height: calc(100vh - 145px);
-      overflow-y: auto;
-      scroll-snap-type: y mandatory;
-      scrollbar-width: none;
-    }
+    #shortsList { height: calc(100vh - 145px); overflow-y: auto; scroll-snap-type: y mandatory; scrollbar-width: none; }
     #shortsList::-webkit-scrollbar { display: none; }
-    .short-card {
-      height: calc(100vh - 145px);
-      scroll-snap-align: start;
-      position: relative;
-      background: #000;
-      overflow: hidden;
-    }
-    .short-card video, .short-card img {
-      width: 100%; height: 100%; object-fit: cover; display: block;
-    }
-    .short-overlay {
-      position: absolute; left: 0; right: 0; bottom: 0; padding: 16px;
-      background: linear-gradient(transparent, rgba(0,0,0,0.88));
-      pointer-events: none;
-    }
+    .short-card { height: calc(100vh - 145px); scroll-snap-align: start; position: relative; background: #000; overflow: hidden; }
+    .short-card video, .short-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .short-overlay { position: absolute; left: 0; right: 0; bottom: 0; padding: 16px; background: linear-gradient(transparent, rgba(0,0,0,0.88)); pointer-events: none; }
     .short-overlay .title { font-size: 15px; margin-bottom: 4px; pointer-events: auto; }
     .short-overlay .sub { pointer-events: auto; }
-    .short-play-btn {
-      position: absolute; inset: 0; margin: auto; width: 64px; height: 64px;
-      border-radius: 50%; background: rgba(0,0,0,0.6); display: flex; align-items: center;
-      justify-content: center; font-size: 28px; color: #fff; border: 2px solid rgba(255,255,255,0.4);
-    }
+    .short-play-btn { position: absolute; inset: 0; margin: auto; width: 64px; height: 64px; border-radius: 50%; background: rgba(0,0,0,0.6); display: flex; align-items: center; justify-content: center; font-size: 28px; color: #fff; border: 2px solid rgba(255,255,255,0.4); }
 
     /* Экран канала */
     #channelScreen { display: none; position: fixed; inset: 0; background: var(--bg); z-index: 55; overflow-y: auto; padding-bottom: 90px; }
@@ -288,17 +249,17 @@
     <div class="setting-box">
       <label>Цвет приложения</label>
       <div class="color-row">
-        <div class="color-dot" data-color="#ff2a55" style="background:#ff2a55" onclick="setAccent('#ff2a55', this)"></div>
-        <div class="color-dot" data-color="#00c6ff" style="background:#00c6ff" onclick="setAccent('#00c6ff', this)"></div>
-        <div class="color-dot" data-color="#00e676" style="background:#00e676" onclick="setAccent('#00e676', this)"></div>
-        <div class="color-dot" data-color="#ffab00" style="background:#ffab00" onclick="setAccent('#ffab00', this)"></div>
-        <div class="color-dot" data-color="#aa00ff" style="background:#aa00ff" onclick="setAccent('#aa00ff', this)"></div>
+        <div class="color-dot" data-color="#ff2a55" style="background:#ff2a55" onclick="setAccent('#ff2a55')"></div>
+        <div class="color-dot" data-color="#00c6ff" style="background:#00c6ff" onclick="setAccent('#00c6ff')"></div>
+        <div class="color-dot" data-color="#00e676" style="background:#00e676" onclick="setAccent('#00e676')"></div>
+        <div class="color-dot" data-color="#ffab00" style="background:#ffab00" onclick="setAccent('#ffab00')"></div>
+        <div class="color-dot" data-color="#aa00ff" style="background:#aa00ff" onclick="setAccent('#aa00ff')"></div>
       </div>
     </div>
 
     <div class="setting-box">
       <label>Скорость анимаций: <span id="animSpeedLabel">1.0x</span></label>
-      <input type="range" id="animSpeedRange" min="0.2" max="2" step="0.1" value="1" oninput="setAnimSpeed(this.value)" style="width:100%;">
+      <input type="range" id="animSpeedRange" min="0.5" max="2" step="0.1" value="1" oninput="setAnimSpeed(this.value)" style="width:100%;">
     </div>
 
     <button class="btn" style="width:100%; margin-top:14px; color:#ff6b6b;" onclick="logout()">Выйти</button>
@@ -348,28 +309,12 @@
   </div>
 
   <script>
-    // ================= КОНФИГ =================
-    const COBALT_APIS = [
-      'https://api.cobalt.liubquanti.click',
-      'https://cobalt-api.kwiatekmiki.com',
-      'https://cobalt-api.meowing.de'
-    ];
-    const PIPED_APIS = [
-      'https://pipedapi.kavin.rocks',
-      'https://pipedapi.adminforge.de',
-      'https://pipedapi.drgns.space'
-    ];
-    const INVIDIOUS_APIS = [
-      'https://inv.nadeko.net',
-      'https://invidious.nerdvpn.de',
-      'https://yewtu.be'
-    ];
     const videoCache = {};
     let currentVideo = null;
     let currentStreams = [];
     let currentChannel = '';
 
-    // ================= ПОЛЬЗОВАТЕЛЬ =================
+    // ================= ПОЛЬЗОВАТЕЛЬ (ИСПРАВЛЕНО) =================
     let authMode = 'register';
 
     function getUser() {
@@ -380,34 +325,34 @@
     function toggleAuthMode() {
       authMode = authMode === 'register' ? 'login' : 'register';
       document.getElementById('authActionBtn').innerText = authMode === 'register' ? 'Создать профиль' : 'Войти';
-      document.getElementById('authSubtitle').innerText = authMode === 'register' ? 'Создай профиль, чтобы начать' : 'Войди в профиль';
+      document.getElementById('authSubtitle').innerText = authMode === 'register' ? 'Создай профиль, чтобы начать' : 'Войди в свой профиль';
       document.getElementById('authSwitch').innerText = authMode === 'register' ? 'Уже есть профиль? Войти' : 'Нет профиля? Создать';
     }
 
     function handleAuth() {
       const name = document.getElementById('regName').value.trim();
-      const username = document.getElementById('regUsername').value.trim().replace(/^@/, '');
+      const username = document.getElementById('regUsername').value.trim().replace(/^@/, '').toLowerCase();
       const link = document.getElementById('regLink').value.trim();
       const pass = document.getElementById('regPass').value.trim();
       const existing = getUser();
 
       if (authMode === 'register') {
         if (!name || !username || !pass) return alert('Заполни имя, никнейм и пароль');
-        const user = {
-          displayName: name,
-          username,
-          link: link || '',
-          pass,
-          bio: 'Мой канал в TukTub',
-          avatar: ''
-        };
+        const user = { displayName: name, username, link: link || '', pass, bio: 'Мой канал в TukTub', avatar: '' };
         localStorage.setItem('tuktup_user', JSON.stringify(user));
+        closeAuth();
       } else {
-        if (!existing) return alert('Профиля ещё нет — сначала создай его');
-        if (username && existing.username !== username) return alert('Неверный никнейм');
-        if (pass && existing.pass !== pass) return alert('Неверный пароль');
+        if (!existing) return alert('Профиль ещё не создан на этом телефоне. Нажми «Нет профиля? Создать»');
+        const dbUser = (existing.username || '').toLowerCase();
+        const dbPass = existing.pass || '';
+        // Если поля не заполнены — просто входим в сохранённый аккаунт
+        if (!username && !pass) {
+          return closeAuth();
+        }
+        if (username && username !== dbUser) return alert('Неверный никнейм. Твой ник: @' + dbUser);
+        if (pass && pass !== dbPass) return alert('Неверный пароль');
+        closeAuth();
       }
-      closeAuth();
     }
 
     function closeAuth() {
@@ -450,7 +395,7 @@
       const u = getUser();
       if (!u) return;
       const name = document.getElementById('editName').value.trim();
-      const username = document.getElementById('editUsername').value.trim().replace(/^@/, '');
+      const username = document.getElementById('editUsername').value.trim().replace(/^@/, '').toLowerCase();
       const link = document.getElementById('editLink').value.trim();
       const bio = document.getElementById('editBio').value.trim();
       if (!name || !username) return alert('Имя и никнейм обязательны');
@@ -475,7 +420,7 @@
     }
 
     function uploadVideo() {
-      window.open('https://studio.youtube.com/channel/UC/movies/upload', '_blank');
+      window.open('https://studio.youtube.com/', '_blank');
     }
 
     function changeAvatar(event) {
@@ -514,7 +459,7 @@
       syncUserUI();
     }
 
-    // ================= ТЕМА И АНИМАЦИИ =================
+    // ================= ТЕМА И СКОРОСТЬ АНИМАЦИЙ =================
     function applyTheme() {
       const accent = localStorage.getItem('tuktup_accent') || '#ff2a55';
       document.documentElement.style.setProperty('--accent', accent);
@@ -522,15 +467,17 @@
         d.classList.toggle('active', d.dataset.color === accent);
       });
     }
+
     function setAccent(color) {
       localStorage.setItem('tuktup_accent', color);
       applyTheme();
     }
 
     function setAnimSpeed(val) {
-      const speed = parseFloat(val);
+      const speed = parseFloat(val) || 1;
       document.documentElement.style.setProperty('--anim-speed', speed);
-      document.getElementById('animSpeedLabel').innerText = speed.toFixed(1) + 'x';
+      const label = document.getElementById('animSpeedLabel');
+      if (label) label.innerText = speed.toFixed(1) + 'x';
       localStorage.setItem('tuktup_anim_speed', speed);
     }
 
@@ -554,89 +501,118 @@
       if (name === 'shorts') loadShorts();
     }
 
-    // ================= ИСТОЧНИКИ ВИДЕО (БЫСТРЫЕ) =================
-    async function fetchCobaltStreams(id) {
-      for (const api of COBALT_APIS) {
-        try {
-          const res = await fetch(api, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-            body: JSON.stringify({ url: 'https://www.youtube.com/watch?v=' + id, videoQuality: '720' })
+    // ================= INNERTUBE (ANDROID_VR — БЫСТРЫЙ ПОТОК) =================
+    const ANDROID_VR_HEADERS = {
+      'Content-Type': 'application/json',
+      'User-Agent': 'com.google.android.apps.youtube.vr.oculus/1.65.10 (Linux; U; Android 12L; eureka-user Build/SQ3A.220605.009.A1) gzip'
+    };
+
+    async function getInnerTubeStreams(videoId) {
+      const payload = {
+        context: {
+          client: {
+            clientName: 'ANDROID_VR',
+            clientVersion: '1.65.10',
+            deviceMake: 'Oculus',
+            androidSdkVersion: 32,
+            osName: 'Android',
+            hl: 'ru',
+            gl: 'RU',
+            userAgent: ANDROID_VR_HEADERS['User-Agent']
+          }
+        },
+        videoId: videoId,
+        contentCheckOk: true,
+        racyCheckOk: true
+      };
+
+      const res = await fetch('https://www.youtube.com/youtubei/v1/player?prettyPrint=false', {
+        method: 'POST',
+        headers: ANDROID_VR_HEADERS,
+        body: JSON.stringify(payload)
+      });
+
+      if (!res.ok) return [];
+      const data = await res.json();
+      const formats = (data.streamingData && data.streamingData.adaptiveFormats) || [];
+      const streams = [];
+
+      formats.forEach(f => {
+        if (f.url && f.mimeType && f.mimeType.startsWith('video/mp4')) {
+          streams.push({
+            url: f.url,
+            quality: f.qualityLabel || f.quality || 'auto',
+            bitrate: f.bitrate || 0
           });
-          if (res.ok) {
-            const data = await res.json();
-            if (data.url) {
-              return [{ url: data.url, quality: '720p' }];
-            }
-          }
-        } catch (e) {}
-      }
-      return [];
+        }
+      });
+
+      // Сортируем: сначала 720p, затем по битрейту
+      streams.sort((a, b) => {
+        const a720 = a.quality.includes('720') ? 1 : 0;
+        const b720 = b.quality.includes('720') ? 1 : 0;
+        if (a720 !== b720) return b720 - a720;
+        return b.bitrate - a.bitrate;
+      });
+
+      return streams;
     }
 
-    async function fetchPiped(path) {
-      for (const api of PIPED_APIS) {
-        try {
-          const res = await fetch(api + path);
-          if (res.ok) {
-            const data = await res.json();
-            if (!data.error) return { source: 'piped', data };
+    // Поиск и рекомендации через InnerTube
+    async function searchInnerTube(query) {
+      const payload = {
+        context: {
+          client: {
+            clientName: 'ANDROID_VR',
+            clientVersion: '1.65.10',
+            deviceMake: 'Oculus',
+            androidSdkVersion: 32,
+            osName: 'Android',
+            hl: 'ru',
+            gl: 'RU'
           }
-        } catch (e) {}
-      }
-      return null;
-    }
-
-    async function fetchInvidious(path) {
-      for (const inv of INVIDIOUS_APIS) {
-        try {
-          let invPath = path;
-          if (path.startsWith('/trending')) invPath = '/api/v1/trending?region=RU';
-          else if (path.startsWith('/search')) {
-            const params = new URLSearchParams(path.split('?')[1]);
-            const q = params.get('q') || '';
-            invPath = '/api/v1/search?q=' + encodeURIComponent(q) + '&type=video';
-          } else if (path.startsWith('/streams/')) {
-            const id = path.split('/streams/')[1];
-            invPath = '/api/v1/videos/' + id;
+        },
+        query: query,
+        params: 'EgIQAQ%3D%3D' // только видео
+      };
+      const res = await fetch('https://www.youtube.com/youtubei/v1/search?prettyPrint=false', {
+        method: 'POST',
+        headers: ANDROID_VR_HEADERS,
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) return [];
+      const data = await res.json();
+      const videos = [];
+      const contents = data.contents?.twoColumnSearchResultsRenderer?.primaryContents?.sectionListRenderer?.contents || [];
+      contents.forEach(section => {
+        const items = section.itemSectionRenderer?.contents || [];
+        items.forEach(item => {
+          const v = item.videoRenderer;
+          if (v && v.videoId) {
+            videos.push({
+              id: v.videoId,
+              title: v.title?.runs?.[0]?.text || 'Без названия',
+              uploader: v.ownerText?.runs?.[0]?.text || v.longBylineText?.runs?.[0]?.text || 'TukTub',
+              thumbnail: v.thumbnail?.thumbnails?.[0]?.url || '',
+              views: 0,
+              duration: 0
+            });
           }
-          const res = await fetch(inv + invPath);
-          if (res.ok) {
-            const data = await res.json();
-            if (!data.error) return { source: 'invidious', data };
-          }
-        } catch (e) {}
-      }
-      return null;
-    }
-
-    async function fetchGeneral(path) {
-      const piped = await fetchPiped(path);
-      if (piped) return piped.data;
-      const inv = await fetchInvidious(path);
-      if (inv) return inv.data;
-      throw new Error('API недоступно');
+        });
+      });
+      return videos;
     }
 
     function normalizeVideo(v) {
-      const id = v.videoId || (v.url ? (v.url.includes('v=') ? v.url.split('v=')[1] : v.url.split('/').pop()) : v.id);
+      const id = v.videoId || v.id;
       if (!id) return null;
       const title = v.title || 'Без названия';
       let thumb = v.thumbnail || '';
       if (v.videoThumbnails && v.videoThumbnails.length) thumb = v.videoThumbnails[0].url;
       const uploader = v.uploaderName || v.author || v.uploader || 'TukTub';
-      const views = v.views || v.viewCount || 0;
-      const duration = v.duration || v.lengthSeconds || 0;
-      const info = { id, title, uploader, thumbnail: thumb, views, duration };
+      const info = { id, title, uploader, thumbnail: thumb, views: v.views || 0, duration: v.duration || 0 };
       videoCache[id] = info;
       return info;
-    }
-
-    function formatDuration(sec) {
-      if (!sec) return '';
-      const m = Math.floor(sec / 60);
-      const s = sec % 60;
-      return m + ':' + (s < 10 ? '0' + s : s);
     }
 
     function renderVideoCards(videos, containerId) {
@@ -653,85 +629,28 @@
           <div class="card">
             <div class="thumb-wrap" onclick="playVideo('${info.id}')">
               <img class="thumb" src="${info.thumbnail}" alt="">
-              <span class="duration">${formatDuration(info.duration)}</span>
             </div>
             <div class="info">
               <div class="title" onclick="playVideo('${info.id}')">${info.title}</div>
               <div class="sub">
                 <span class="uploader-link" onclick="openChannelByVideo('${info.id}')">${info.uploader}</span>
-                • ${Number(info.views).toLocaleString()} просм.
               </div>
             </div>
           </div>`;
       });
-      box.innerHTML = html || '<div class="loading">Ничего не найдено</div>';
+      box.innerHTML = html;
     }
 
-    // ================= РЕКОМЕНДАЦИИ =================
-    function getUserInterests() {
-      const hist = JSON.parse(localStorage.getItem('tuktup_history') || '[]');
-      const liked = JSON.parse(localStorage.getItem('tuktup_likes') || '{}');
-      const subs = JSON.parse(localStorage.getItem('tuktup_subs') || '[]');
-      const words = {};
-
-      function addWords(text) {
-        if (!text) return;
-        text.toLowerCase().split(/[^a-zа-я0-9]+/i).forEach(w => {
-          if (w.length >= 4 && !['video','смотреть','просмотров','shorts','youtube','tuktup'].includes(w)) {
-            words[w] = (words[w] || 0) + 1;
-          }
-        });
-      }
-
-      hist.slice(0, 15).forEach(h => {
-        addWords(h.title);
-        addWords(h.uploader);
-        if (liked[h.id] === 1) addWords(h.title);
-      });
-      Object.keys(liked).forEach(id => {
-        if (liked[id] === 1 && videoCache[id]) addWords(videoCache[id].title);
-      });
-      subs.forEach(s => addWords(s));
-
-      const sorted = Object.entries(words).sort((a, b) => b[1] - a[1]);
-      return sorted.slice(0, 2).map(x => x[0]);
-    }
-
+    // ================= ГЛАВНАЯ / ПОИСК =================
     async function loadHomeFeed(chipEl) {
       if (chipEl) setActiveChip(chipEl);
       const grid = document.getElementById('homeGrid');
-      grid.innerHTML = '<div class="loading">Подбираем видео...</div>';
-
+      grid.innerHTML = '<div class="loading">Загружаем видео...</div>';
       try {
-        const interests = getUserInterests();
-        let videos = [];
-
-        if (interests.length > 0) {
-          const q = interests[0];
-          const recData = await fetchGeneral('/search?q=' + encodeURIComponent(q) + '&filter=videos');
-          const recVideos = Array.isArray(recData) ? recData : (recData.items || []);
-          videos = videos.concat(recVideos);
-        }
-
-        try {
-          const trendData = await fetchGeneral('/trending?region=RU');
-          const trendVideos = Array.isArray(trendData) ? trendData : (trendData.items || []);
-          videos = videos.concat(trendVideos);
-        } catch (e) {}
-
-        const seen = new Set();
-        const unique = [];
-        videos.forEach(v => {
-          const info = normalizeVideo(v);
-          if (info && !seen.has(info.id)) {
-            seen.add(info.id);
-            unique.push(v);
-          }
-        });
-
-        renderVideoCards(unique, 'homeGrid');
+        const data = await searchInnerTube('популярное 2026');
+        renderVideoCards(data, 'homeGrid');
       } catch (e) {
-        grid.innerHTML = '<div class="loading">Нет сети или API недоступно.<br>Попробуй поиск или включи VPN.</div>';
+        grid.innerHTML = '<div class="loading">Не удалось загрузить ленту. Проверь интернет.</div>';
       }
     }
 
@@ -740,8 +659,8 @@
       if (!q) return loadHomeFeed(document.querySelector('.chip'));
       document.getElementById('homeGrid').innerHTML = '<div class="loading">Ищем...</div>';
       try {
-        const data = await fetchGeneral('/search?q=' + encodeURIComponent(q) + '&filter=videos');
-        renderVideoCards(Array.isArray(data) ? data : (data.items || []), 'homeGrid');
+        const data = await searchInnerTube(q);
+        renderVideoCards(data, 'homeGrid');
       } catch (e) {
         document.getElementById('homeGrid').innerHTML = '<div class="loading">Ошибка поиска. Попробуй позже.</div>';
       }
@@ -758,7 +677,7 @@
       if (active) active.classList.add('active');
     }
 
-    // ================= ПЛЕЕР (БЫСТРАЯ ЗАГРУЗКА) =================
+    // ================= ПЛЕЕР (ИСПРАВЛЕНО — БЕЗ ЛИШНИХ НАДПИСЕЙ) =================
     async function playVideo(id) {
       const info = videoCache[id];
       if (!info) return;
@@ -771,7 +690,7 @@
       document.getElementById('downloadBtn').style.display = 'none';
 
       const holder = document.getElementById('playerHolder');
-      holder.innerHTML = '<div class="loading" style="color:#fff">Загружаем видео...</div>';
+      holder.innerHTML = '<div class="loading" style="color:#fff;position:absolute;inset:0;display:flex;align-items:center;justify-content:center;">Загружаем видео...</div>';
       document.getElementById('playerScreen').style.display = 'block';
 
       addToHistory(info);
@@ -780,38 +699,12 @@
       updatePillSubState();
 
       let streams = [];
-
-      // 1. Cobalt (самый быстрый)
       try {
-        streams = await fetchCobaltStreams(id);
-      } catch (e) {}
-
-      // 2. Piped (резерв)
-      if (streams.length === 0) {
-        try {
-          const piped = await fetchPiped('/streams/' + id);
-          if (piped && piped.data) {
-            const list = piped.data.videoStreams || [];
-            streams = list
-              .filter(s => s.url && s.mimeType && s.mimeType.includes('mp4') && !s.videoOnly)
-              .map(s => ({ url: s.url, quality: s.quality || 'auto' }));
-          }
-        } catch (e) {}
+        streams = await getInnerTubeStreams(id);
+      } catch (e) {
+        streams = [];
       }
 
-      // 3. Invidious (резерв)
-      if (streams.length === 0) {
-        try {
-          const inv = await fetchInvidious('/streams/' + id);
-          if (inv && inv.data && inv.data.formatStreams) {
-            streams = inv.data.formatStreams
-              .filter(s => s.url && s.container === 'mp4')
-              .map(s => ({ url: s.url, quality: s.qualityLabel || s.quality || 'auto' }));
-          }
-        } catch (e) {}
-      }
-
-      streams.sort((a, b) => (parseInt(b.quality) || 0) - (parseInt(a.quality) || 0));
       currentStreams = streams;
 
       if (streams.length > 0) {
@@ -825,12 +718,8 @@
         };
         document.getElementById('downloadBtn').style.display = 'inline-block';
       } else {
-        // Резервный iframe с обрезкой логотипа
-        holder.innerHTML = `
-          <div class="iframe-wrap">
-            <iframe src="https://www.youtube-nocookie.com/embed/${id}?modestbranding=1&rel=0&showinfo=0" allowfullscreen></iframe>
-          </div>`;
-        document.getElementById('qualitySelect').style.display = 'none';
+        // Если не удалось получить поток — просто сообщение, без слова "резерв"
+        holder.innerHTML = '<div class="loading" style="color:#fff;position:absolute;inset:0;display:flex;align-items:center;justify-content:center;">Не удалось воспроизвести видео :( Попробуй другое.</div>';
       }
     }
 
@@ -852,7 +741,7 @@
       document.getElementById('playerHolder').innerHTML = '';
     }
 
-    // ================= ЛАЙКИ / СОХРАНЕНИЕ / УДАЛЕНИЕ =================
+    // ================= ЛАЙКИ / СОХРАНЕНИЕ / ИСТОРИЯ =================
     function toggleSaveCurrent() {
       if (!currentVideo) return;
       let saved = JSON.parse(localStorage.getItem('tuktup_saved') || '[]');
@@ -942,7 +831,7 @@
         </div>`).join('');
     }
 
-    // ================= СОХРАНЁННЫЕ / ИСТОРИЯ (С УДАЛЕНИЕМ) =================
+    // ================= СОХРАНЁННЫЕ / ИСТОРИЯ =================
     function renderSaved() {
       const list = document.getElementById('savedList');
       const saved = JSON.parse(localStorage.getItem('tuktup_saved') || '[]');
@@ -1019,11 +908,8 @@
       box.innerHTML = '<div class="loading" style="color:#fff">Загружаем Shorts...</div>';
 
       try {
-        const data = await fetchGeneral('/search?q=shorts&filter=videos');
-        let items = (Array.isArray(data) ? data : (data.items || [])).map(normalizeVideo).filter(Boolean);
-        const shortOnes = items.filter(v => v.duration && v.duration <= 65);
-        if (shortOnes.length >= 3) items = shortOnes;
-        items = items.slice(0, 12);
+        const data = await searchInnerTube('shorts');
+        let items = data.map(normalizeVideo).filter(Boolean).slice(0, 12);
 
         if (!items.length) {
           box.innerHTML = '<div class="loading" style="color:#fff">Shorts не найдены</div>';
@@ -1047,25 +933,11 @@
     async function loadShortInline(id) {
       const card = document.getElementById('short-' + id);
       if (!card) return;
-      card.innerHTML = '<div class="loading" style="color:#fff">Загружаем Short...</div>';
+      card.innerHTML = '<div class="loading" style="color:#fff;position:absolute;inset:0;display:flex;align-items:center;justify-content:center;">Загружаем Short...</div>';
       let streamUrl = '';
       try {
-        const cobalt = await fetchCobaltStreams(id);
-        if (cobalt.length) streamUrl = cobalt[0].url;
-        if (!streamUrl) {
-          const piped = await fetchPiped('/streams/' + id);
-          if (piped && piped.data) {
-            const s = (piped.data.videoStreams || []).find(x => x.url && x.mimeType && x.mimeType.includes('mp4') && !x.videoOnly)
-                   || (piped.data.videoStreams || []).find(x => x.url);
-            if (s) streamUrl = s.url;
-          }
-        }
-        if (!streamUrl) {
-          const inv = await fetchInvidious('/streams/' + id);
-          if (inv && inv.data && inv.data.formatStreams && inv.data.formatStreams[0]) {
-            streamUrl = inv.data.formatStreams[0].url;
-          }
-        }
+        const streams = await getInnerTubeStreams(id);
+        if (streams.length > 0) streamUrl = streams[0].url;
       } catch (e) {}
 
       const info = videoCache[id];
@@ -1111,8 +983,8 @@
 
     async function loadChannelVideos(uploader) {
       try {
-        const data = await fetchGeneral('/search?q=' + encodeURIComponent(uploader) + '&filter=videos');
-        renderVideoCards(Array.isArray(data) ? data : (data.items || []), 'channelVideos');
+        const data = await searchInnerTube(uploader);
+        renderVideoCards(data, 'channelVideos');
       } catch (e) {
         document.getElementById('channelVideos').innerHTML = '<div class="loading">Не удалось загрузить видео канала</div>';
       }
@@ -1121,11 +993,11 @@
     // ================= СТАРТ =================
     (function init() {
       applyTheme();
-      const savedSpeed = localStorage.getItem('tuktup_anim_speed');
-      if (savedSpeed) {
-        const range = document.getElementById('animSpeedRange');
-        if (range) { range.value = savedSpeed; setAnimSpeed(savedSpeed); }
-      }
+      const savedSpeed = parseFloat(localStorage.getItem('tuktup_anim_speed') || '1');
+      const range = document.getElementById('animSpeedRange');
+      if (range) range.value = savedSpeed;
+      setAnimSpeed(savedSpeed);
+
       const user = getUser();
       if (user) {
         document.getElementById('authScreen').style.display = 'none';
