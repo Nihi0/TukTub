@@ -17,8 +17,10 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Accept Android licenses
-        run: yes | sdkmanager --licenses || true
+      - name: Accept Android licenses and install SDK 36
+        run: |
+          yes | sdkmanager --licenses || true
+          sdkmanager "platforms;android-36" "build-tools;36.0.0"
 
       - name: Install ImageMagick
         run: sudo apt-get update && sudo apt-get install -y imagemagick
@@ -34,6 +36,7 @@ jobs:
           cd app
           cordova platform add android@15.0.0
 
+          # Создаём иконку и кладём во все папки mipmap, НЕ удаляя anydpi-v26
           convert -size 432x432 xc:'#0f0f0f' \
             -fill '#ff2a55' -draw "roundrectangle 36,36 396,396 70,70" \
             -fill white -draw "rectangle 150,110 282,150" \
@@ -46,9 +49,9 @@ jobs:
               cp /tmp/icon.png "$DIR/ic_launcher_round.png" 2>/dev/null || true
             fi
           done
-          rm -rf $RES/mipmap-anydpi-v26
 
-          cordova build android
+          # Собираем с подробным логом, чтобы при ошибке сразу видеть причину
+          cordova build android -- --stacktrace
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
