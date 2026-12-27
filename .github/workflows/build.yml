@@ -1,0 +1,108 @@
+name: Build APK
+
+on: [push, workflow_dispatch]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Accept Android licenses
+        run: yes | sdkmanager --licenses || true
+
+      - name: Install ImageMagick
+        run: sudo apt-get update && sudo apt-get install -y imagemagick
+
+      - name: Install Cordova
+        run: npm install -g cordova
+
+      - name: Create App and Copy Files
+        run: |
+          cordova create app com.tuktup.app TukTub
+          rm -rf app/www/*
+          cp index.html app/www/index.html
+          cd app
+          cordova platform add android@15.0.0
+
+          # Рисуем иконку TukTub без шрифтов (красный квадрат + белая буква Т из прямоугольников)
+          convert -size 432x432 xc:'#0f0f0f' \
+            -fill '#ff2a55' -draw "roundrectangle 36,36 396,396 70,70" \
+            -fill white -draw "rectangle 150,110 282,150" \
+            -draw "rectangle 196,110 236,330" /tmp/icon.png
+
+          # Кладём иконку во все папки mipmap
+          RES=platforms/android/app/src/main/res
+          for DIR in $RES/mipmap-*; do
+            if [ -d "$DIR" ]; then
+              cp /tmp/icon.png "$DIR/ic_launcher.png"
+              cp /tmp/icon.png "$DIR/ic_launcher_round.png" 2>/dev/null || true
+            fi
+          done
+          # Удаляем адаптивную иконку, чтобы Android взял нашу картинку
+          rm -rf $RES/mipmap-anydpi-v26
+
+          # Нативное скачивание видео в папку Загрузки
+          mkdir -p platforms/android/app/src/main/java/com/tuktup/app
+          cat << 'EOF' > platforms/android/app/src/main/java/com/tuktup/app/MainActivity.java
+          package com.tuktup.app;
+
+          import android.content.Context;
+          import android.os.Bundle;
+          import android.webkit.WebView;
+          import android.app.DownloadManager;
+          import android.net.Uri;
+          import android.os.Environment;
+          import android.webkit.JavascriptInterface;
+          import org.apache.cordova.*;
+
+          public class MainActivity extends CordovaActivity {
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+                  Bundle extras = getIntent().getExtras();
+                  if (extras != null && extras.getBoolean("cdvStartInBackground", false)) {
+                      moveTaskToBack(true);
+                  }
+                  loadUrl(launchUrl);
+
+                  WebView webView = (WebView) appView.getView();
+                  webView.addJavascriptInterface(new DownloadBridge(this), "AndroidDownloader");
+              }
+
+              public static class DownloadBridge {
+                  private final Context context;
+                  public DownloadBridge(Context context) {
+                      this.context = context;
+                  }
+
+                  @JavascriptInterface
+                  public void download(String url, String filename) {
+                      DownloadManager dm = (DownloadManager) context.getSystemService(Context.DOWNLOAD_SERVICE);
+                      DownloadManager.Request req = new DownloadManager.Request(Uri.parse(url));
+                      req.setTitle(filename);
+                      req.setDescription("TukTub");
+                      req.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+                      req.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, filename);
+                      dm.enqueue(req);
+                  }
+              }
+          }
+          EOF
+
+          cordova build android
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: TukTub-APK
+          path: app/platforms/android/app/build/outputs/apk/debug/app-debug.apk
