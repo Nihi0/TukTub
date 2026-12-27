@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TukTub</title>
+  <style>
+    /* Это CSS — тут меняешь цвета и размеры */
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: Arial, sans-serif; }
+    body { background: #0f0f0f; color: white; padding-bottom: 70px; }
+    header { display: flex; justify-content: space-between; align-items: center; padding: 14px; background: #181818; position: sticky; top: 0; }
+    .logo { font-size: 22px; font-weight: bold; color: #ff2a55; }
+    .search { margin: 12px; background: #222; border-radius: 20px; padding: 10px 15px; color: #aaa; }
+    .chips { display: flex; gap: 8px; padding: 0 12px 12px; overflow-x: auto; }
+    .chip { background: #272727; padding: 6px 12px; border-radius: 15px; font-size: 13px; white-space: nowrap; }
+    .chip.active { background: #fff; color: #000; }
+    .grid { display: grid; gap: 16px; padding: 12px; }
+    .card { background: #181818; border-radius: 12px; overflow: hidden; }
+    .thumb { height: 190px; background: linear-gradient(135deg, #ff2a55, #7000ff); display: flex; align-items: center; justify-content: center; font-size: 40px; }
+    .info { padding: 10px; }
+    .title { font-size: 15px; font-weight: bold; margin-bottom: 6px; }
+    .sub { font-size: 12px; color: #888; }
+    .nav { position: fixed; bottom: 0; left: 0; right: 0; background: #181818; display: flex; justify-content: space-around; padding: 10px 0; border-top: 1px solid #333; }
+    .nav div { font-size: 12px; color: #aaa; text-align: center; }
+    .nav div.active { color: #ff2a55; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">TukTub</div>
+    <div>👤</div>
+  </header>
+
+  <div class="search">Поиск видео...</div>
+
+  <div class="chips">
+    <div class="chip active">Все</div>
+    <div class="chip">Музыка</div>
+    <div class="chip">Игры</div>
+    <div class="chip">Обучение</div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <div class="thumb">▶</div>
+      <div class="info">
+        <div class="title">Первое видео в TukTub</div>
+        <div class="sub">TukTub • 1 тыс. просмотров</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="thumb" style="background: linear-gradient(135deg, #00c6ff, #0072ff);">🎵</div>
+      <div class="info">
+        <div class="title">Как переделать дизайн под себя</div>
+        <div class="sub">Уроки кода • 500 просмотров</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav">
+    <div class="active">🏠<br>Главная</div>
+    <div>📱<br>Shorts</div>
+    <div>👤<br>Профиль</div>
+  </div>
+</body>
+</html>
