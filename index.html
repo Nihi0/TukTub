@@ -205,7 +205,6 @@ header{display:flex;justify-content:space-between;align-items:center;padding:14p
 
 <script>
 const COLORS=['#ff2a55','#00c6ff','#00e676','#ffab00','#aa00ff','#ff6d00','#ff4081','#00bcd4'];
-
 const CATALOG=[
   {id:'dQw4w9WgXcQ',title:'Rick Astley - Never Gonna Give You Up',uploader:'Rick Astley',category:'музыка'},
   {id:'9bZkp7q19f0',title:'PSY - GANGNAM STYLE',uploader:'officialpsy',category:'музыка'},
@@ -231,11 +230,12 @@ const CATALOG=[
   {id:'dQw4w9WgXcQ',title:'Короткое видео #2',uploader:'Shorts',category:'shorts'},
   {id:'9bZkp7q19f0',title:'Короткое видео #3',uploader:'Shorts',category:'shorts'}
 ];
-
 const PROXIES=['https://invidious.f5.si','https://inv.nadeko.net','https://yewtu.be','https://invidious.nerdvpn.de'];
+const COBALT_INSTANCES=['https://cobaltapi.cjs.nz','https://api.cobalt.liubquanti.click','https://rue-cobalt.xenon.zone','https://cobalt.cloudwaddie.com'];
+
 const videoCache={};
 let currentVideo=null,currentStreams=[],currentStreamUrl='',currentChannel='',authMode='register';
-let currentVideoEl=null;
+let currentVideoEl=null,currentAudioEl=null,syncTimer=null;
 
 function thumbUrl(id){return `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;}
 
@@ -333,30 +333,36 @@ async function doSearch(){
   renderVideoCards(real.length?real:(local.length?local:CATALOG),'homeGrid');
 }
 
-// ===== ПОТОКИ ТОЛЬКО СО ЗВУКОМ (MUXED) =====
-function extractMuxedStreams(data){
-  const streams=[];
-  if(!data || data.playabilityStatus?.status!=='OK') return streams;
+// ===== ПОТОКИ: MUXED + DASH (ВИДЕО + АУДИО ОТДЕЛЬНО) =====
+function extractAllStreams(data){
+  const result={muxed:[],video:[],audio:[]};
+  if(!data || data.playabilityStatus?.status!=='OK') return result;
 
-  // Берём ТОЛЬКО formatStreams — это готовые mp4 с видео+звуком
   (data.streamingData?.formatStreams||[]).forEach(f=>{
-    if(!f.url || !f.mimeType || !f.mimeType.includes('mp4')) return;
-    const qLabel = f.qualityLabel || (f.height ? f.height+'p' : '360p');
-    const qNum = parseInt(qLabel) || 360;
-    streams.push({
-      url: f.url,
-      quality: qLabel + ' (со звуком)',
-      bitrate: qNum * 10000, // 720p выше 360p
-      itag: f.itag
-    });
+    if(f.url && f.mimeType && f.mimeType.includes('mp4')){
+      result.muxed.push({url:f.url,quality:f.qualityLabel||'360p',bitrate:f.bitrate||0});
+    }
   });
 
-  // adaptiveFormats НЕ берём — там видео без звука!
-  streams.sort((a,b)=>(b.bitrate||0)-(a.bitrate||0));
-  return streams;
+  (data.streamingData?.adaptiveFormats||[]).forEach(f=>{
+    if(!f.url) return;
+    if(f.mimeType && f.mimeType.startsWith('video/mp4')){
+      result.video.push({url:f.url,quality:f.qualityLabel||'auto',bitrate:f.bitrate||0});
+    } else if(f.mimeType && f.mimeType.startsWith('audio/mp4')){
+      result.audio.push({url:f.url,quality:f.qualityLabel||f.audioQuality||'audio',bitrate:f.bitrate||0});
+    }
+  });
+
+  result.muxed.sort((a,b)=>(parseInt(b.quality)||0)-(parseInt(a.quality)||0));
+  result.video.sort((a,b)=>(parseInt(b.quality)||b.bitrate)-(parseInt(a.quality)||a.bitrate));
+  result.audio.sort((a,b)=>(b.bitrate||0)-(a.bitrate||0));
+  return result;
 }
 
 async function getStreams(videoId){
+  const options=[];
+
+  // 1. InnerTube нативный запрос (даёт adaptive video+audio)
   const clients=[
     {clientName:'ANDROID_VR',clientVersion:'1.60.19',deviceMake:'Oculus',deviceModel:'Quest 3',androidSdkVersion:32,osName:'Android',osVersion:'12'},
     {clientName:'IOS',clientVersion:'19.45.4',deviceMake:'Apple',deviceModel:'iPhone16,2',osName:'iOS',osVersion:'18.1.0.22B83'},
@@ -374,131 +380,246 @@ async function getStreams(videoId){
     };
     const data=nativePost('https://www.youtube.com/youtubei/v1/player?prettyPrint=false',payload);
     if(data){
-      const streams=extractMuxedStreams(data);
-      if(streams.length) return streams;
+      const ex=extractAllStreams(data);
+
+      // Muxed потоки (сразу со звуком)
+      ex.muxed.forEach(s=>{
+        options.push({type:'muxed',videoUrl:s.url,quality:s.quality+' (со звуком)'});
+      });
+
+      // Если есть и видео, и аудио — делаем DASH-пары
+      if(ex.video.length && ex.audio.length){
+        const bestAudio=ex.audio[0];
+        ex.video.slice(0,4).forEach(v=>{
+          options.push({
+            type:'dash',
+            videoUrl:v.url,
+            audioUrl:bestAudio.url,
+            quality:v.quality+' (DASH звук)'
+          });
+        });
+      }
+
+      // Если только видео без аудио — хоть так
+      if(!ex.muxed.length && !ex.audio.length && ex.video.length){
+        options.push({type:'video-only',videoUrl:ex.video[0].url,quality:ex.video[0].quality+' (без звука)'});
+      }
+
+      if(options.length) break;
     }
   }
 
-  // Резерв: Invidious local=true (itag=18 и 22 — muxed со звуком)
-  for(const base of PROXIES){
-    try{
-      const ctrl=new AbortController();
-      const t=setTimeout(()=>ctrl.abort(),4000);
-      const url18=`${base}/latest_version?id=${videoId}&itag=18&local=true`;
-      const r=await fetch(url18,{signal:ctrl.signal});
-      clearTimeout(t);
-      if(r.ok){
-        const list=[];
-        const url22=`${base}/latest_version?id=${videoId}&itag=22&local=true`;
-        list.push({url:url22,quality:'720p (прокси, со звуком)',bitrate:720000});
-        list.push({url:url18,quality:'360p (прокси, со звуком)',bitrate:360000});
-        return list;
-      }
-    }catch(e){}
+  // 2. Cobalt (склеенный поток со звуком)
+  if(!options.some(o=>o.type==='muxed')){
+    for(const api of COBALT_INSTANCES){
+      try{
+        const res=await fetchTimeout(api,{
+          method:'POST',
+          headers:{'Content-Type':'application/json','Accept':'application/json'},
+          body:JSON.stringify({url:'https://www.youtube.com/watch?v='+videoId,videoQuality:'720',type:'merge'})
+        },5000);
+        if(res.ok){
+          const d=await res.json();
+          if(d.url){
+            options.unshift({type:'muxed',videoUrl:d.url,quality:'720p (Cobalt, со звуком)'});
+            break;
+          }
+        }
+      }catch(e){}
+    }
   }
-  return [];
+
+  // 3. Invidious local=true (itag=18 со звуком)
+  if(!options.length){
+    for(const base of PROXIES){
+      try{
+        const url=`${base}/latest_version?id=${videoId}&itag=18&local=true`;
+        const r=await fetchTimeout(url,{},4000);
+        if(r.ok){
+          options.push({type:'muxed',videoUrl:url,quality:'360p (прокси, со звуком)'});
+          break;
+        }
+      }catch(e){}
+    }
+  }
+
+  return options;
 }
 
-function attemptPlayWithSound(v, holder){
-  v.muted = false;
-  v.volume = 1;
-  const p = v.play();
-  if(p && p.catch){
-    p.catch(()=>{
-      // Если WebView заблокировал автозапуск звука — показываем кнопку
-      const old=holder.querySelector('.tap-sound-overlay');
-      if(old) old.remove();
-      const ov=document.createElement('div');
-      ov.className='tap-sound-overlay';
-      ov.style.cssText='position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.5);z-index:10;cursor:pointer';
-      ov.innerHTML='<div style="background:var(--accent);color:#fff;padding:12px 18px;border-radius:14px;font-weight:800;font-size:15px">▶ Нажми для звука</div>';
-      ov.onclick=()=>{
-        ov.remove();
-        v.muted=false;
-        v.volume=1;
-        v.play().catch(()=>{});
-      };
-      holder.appendChild(ov);
-    });
+function fetchTimeout(url,opts={},ms=5000){
+  return new Promise((resolve,reject)=>{
+    const ctrl=new AbortController();
+    const t=setTimeout(()=>{ctrl.abort();reject(new Error('timeout'));},ms);
+    fetch(url,{...opts,signal:ctrl.signal}).then(r=>{clearTimeout(t);resolve(r);}).catch(e=>{clearTimeout(t);reject(e);});
+  });
+}
+
+function clearMedia(){
+  if(syncTimer){clearInterval(syncTimer);syncTimer=null;}
+  if(currentVideoEl){
+    try{currentVideoEl.pause();currentVideoEl.src='';}catch(e){}
+    currentVideoEl=null;
   }
+  if(currentAudioEl){
+    try{currentAudioEl.pause();currentAudioEl.src='';}catch(e){}
+    currentAudioEl=null;
+  }
+}
+
+function showTapSoundOverlay(holder, onTap){
+  const old=holder.querySelector('.tap-sound-overlay');
+  if(old) old.remove();
+  const ov=document.createElement('div');
+  ov.className='tap-sound-overlay';
+  ov.style.cssText='position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.45);z-index:10;cursor:pointer';
+  ov.innerHTML='<div style="background:var(--accent);color:#fff;padding:12px 18px;border-radius:14px;font-weight:800;font-size:15px">▶ Нажми для звука</div>';
+  ov.onclick=()=>{ ov.remove(); onTap(); };
+  holder.appendChild(ov);
 }
 
 async function playVideo(id){
   const info=videoCache[id]||{id,title:'Видео',uploader:'TukTub',thumbnail:thumbUrl(id)};
   videoCache[id]=info;
-  currentVideo=info;currentStreams=[];currentStreamUrl='';currentVideoEl=null;
+  clearMedia();
+  currentVideo=info;currentStreams=[];currentStreamUrl='';
+
   document.getElementById('playerTitle').innerText=info.title;
   document.getElementById('pillUploader').innerText=info.uploader;
   document.getElementById('pillAvatar').innerText=(info.uploader||'A')[0].toUpperCase();
   document.getElementById('qualitySelect').innerHTML='';
   document.getElementById('downloadBtn').style.display='none';
   document.getElementById('muteBtn').innerText='🔊 Звук вкл';
+
   const holder=document.getElementById('playerHolder');
   holder.innerHTML='<div class="loading" style="color:#fff">Загружаем видео со звуком...</div>';
   document.getElementById('playerScreen').style.display='block';
+
   addToHistory(info);updateSaveBtn();updateLikeUI();updatePillSubState();
 
-  currentStreams=await getStreams(id);
-  if(!currentStreams.length){
-    holder.innerHTML='<div style="padding:20px;text-align:center;color:#fff"><div style="font-weight:bold;margin-bottom:8px">Видео недоступно</div><div style="color:#ff6b6b;font-size:13px">Попробуй другое видео или включи VPN</div><button class="btn accent" style="margin-top:10px" onclick="playVideo(\''+id+'\')">🔄 Повторить</button></div>';
+  const options=await getStreams(id);
+  currentStreams=options;
+
+  if(!options.length){
+    holder.innerHTML='<div style="padding:20px;text-align:center;color:#fff"><div style="font-weight:bold;margin-bottom:8px">Видео недоступно</div><div style="color:#ff6b6b;font-size:13px;margin-bottom:12px">Включи VPN и нажми «Повторить»</div><button class="btn accent" onclick="playVideo(\''+id+'\')">🔄 Повторить</button></div>';
     return;
   }
+
   const qs=document.getElementById('qualitySelect');
-  qs.innerHTML=currentStreams.map((s,i)=>`<option value="${i}">${s.quality}</option>`).join('');
+  qs.innerHTML=options.map((o,i)=>`<option value="${i}">${o.quality}</option>`).join('');
   qs.style.display='inline-block';
   document.getElementById('downloadBtn').style.display='inline-block';
 
-  function tryStream(i){
-    if(i>=currentStreams.length){
+  function tryOption(i){
+    if(i>=options.length){
       holder.innerHTML='<div style="padding:20px;text-align:center;color:#fff">Поток не запустился</div>';
       return;
     }
+    clearMedia();
     qs.value=i;
-    currentStreamUrl=currentStreams[i].url;
-    const v=document.createElement('video');
-    v.controls=true;
-    v.autoplay=true;
-    v.playsInline=true;
-    v.preload='auto';
-    v.muted=false;
-    v.volume=1;
-    v.setAttribute('playsinline','');
-    v.setAttribute('referrerpolicy','no-referrer');
-    v.src=currentStreamUrl;
-    currentVideoEl=v;
-    holder.innerHTML='';
-    holder.appendChild(v);
+    const opt=options[i];
+    currentStreamUrl=opt.videoUrl;
 
-    const timer=setTimeout(()=>{
-      if(!v.readyState||v.readyState<2){
-        v.src='';
-        tryStream(i+1);
-      }
-    },4500);
+    if(opt.type==='dash'){
+      // DASH: видео + отдельный аудиопоток, синхронизированные
+      const v=document.createElement('video');
+      v.controls=true;v.autoplay=true;v.playsInline=true;v.preload='auto';
+      v.muted=true; // сам видеоэлемент без звука, звук идёт из audio
+      v.setAttribute('playsinline','');
+      v.setAttribute('referrerpolicy','no-referrer');
+      v.src=opt.videoUrl;
 
-    v.addEventListener('loadeddata',()=>{
-      clearTimeout(timer);
-      attemptPlayWithSound(v, holder);
-    });
-    v.addEventListener('error',()=>{
-      clearTimeout(timer);
-      tryStream(i+1);
-    });
+      const audio=new Audio();
+      audio.preload='auto';
+      audio.src=opt.audioUrl;
+      currentAudioEl=audio;
+
+      holder.innerHTML='';
+      holder.appendChild(v);
+      currentVideoEl=v;
+
+      const startSync=()=>{
+        try{
+          audio.currentTime=v.currentTime;
+          audio.playbackRate=v.playbackRate;
+          audio.muted=false;
+          audio.volume=1;
+          audio.play().catch(()=>{});
+        }catch(e){}
+      };
+
+      v.addEventListener('play',startSync);
+      v.addEventListener('pause',()=>{try{audio.pause();}catch(e){}});
+      v.addEventListener('seeking',()=>{try{audio.currentTime=v.currentTime;}catch(e){}});
+      v.addEventListener('seeked',()=>{if(!v.paused)startSync();});
+      v.addEventListener('ratechange',()=>{try{audio.playbackRate=v.playbackRate;}catch(e){}});
+      v.addEventListener('ended',()=>{try{audio.pause();}catch(e){}});
+
+      syncTimer=setInterval(()=>{
+        if(!currentVideoEl||!currentAudioEl)return;
+        if(!v.paused && Math.abs(audio.currentTime - v.currentTime) > 0.35){
+          try{audio.currentTime=v.currentTime;}catch(e){}
+        }
+      },400);
+
+      v.addEventListener('loadeddata',()=>{
+        v.play().then(()=>{
+          audio.play().catch(()=>{
+            showTapSoundOverlay(holder,()=>{ v.play().catch(()=>{}); audio.play().catch(()=>{}); });
+          });
+        }).catch(()=>{
+          showTapSoundOverlay(holder,()=>{ v.play().catch(()=>{}); audio.play().catch(()=>{}); });
+        });
+      });
+      v.addEventListener('error',()=>tryOption(i+1));
+    } else {
+      // MUXED (видео+звук в одном файле) или video-only
+      const v=document.createElement('video');
+      v.controls=true;v.autoplay=true;v.playsInline=true;v.preload='auto';
+      v.muted=(opt.type==='video-only');
+      v.volume=1;
+      v.setAttribute('playsinline','');
+      v.setAttribute('referrerpolicy','no-referrer');
+      v.src=opt.videoUrl;
+      currentVideoEl=v;
+
+      holder.innerHTML='';
+      holder.appendChild(v);
+
+      const timer=setTimeout(()=>{
+        if(!v.readyState || v.readyState<2){ v.src=''; tryOption(i+1); }
+      },4500);
+
+      v.addEventListener('loadeddata',()=>{
+        clearTimeout(timer);
+        v.play().then(()=>{}).catch(()=>{
+          showTapSoundOverlay(holder,()=>{ v.muted=false; v.play().catch(()=>{}); });
+        });
+      });
+      v.addEventListener('error',()=>{ clearTimeout(timer); tryOption(i+1); });
+    }
   }
-  qs.onchange=()=>tryStream(parseInt(qs.value)||0);
-  tryStream(0);
+
+  qs.onchange=()=>tryOption(parseInt(qs.value)||0);
+  tryOption(0);
 }
 
 function toggleMute(){
-  if(!currentVideoEl) return;
-  currentVideoEl.muted = !currentVideoEl.muted;
-  currentVideoEl.volume = 1;
-  if(!currentVideoEl.muted) currentVideoEl.play().catch(()=>{});
-  document.getElementById('muteBtn').innerText = currentVideoEl.muted ? '🔇 Включить звук' : '🔊 Звук вкл';
+  if(currentAudioEl){
+    currentAudioEl.muted=!currentAudioEl.muted;
+    document.getElementById('muteBtn').innerText=currentAudioEl.muted?'🔇 Включить звук':'🔊 Звук вкл';
+  } else if(currentVideoEl){
+    currentVideoEl.muted=!currentVideoEl.muted;
+    document.getElementById('muteBtn').innerText=currentVideoEl.muted?'🔇 Включить звук':'🔊 Звук вкл';
+  }
 }
 
-function downloadCurrent(){if(!currentStreamUrl)return alert('Поток недоступен');const name=(currentVideo.title||'video').replace(/[\\/:*?"<>|]/g,'').slice(0,50)+'.mp4';if(window.AndroidDownloader){window.AndroidDownloader.download(currentStreamUrl,name);alert('Скачивание пошло!');}else window.open(currentStreamUrl,'_blank');}
-function closePlayer(){document.getElementById('playerScreen').style.display='none';document.getElementById('playerHolder').innerHTML='';currentVideoEl=null;}
+function downloadCurrent(){
+  if(!currentStreamUrl)return alert('Поток недоступен');
+  const name=(currentVideo.title||'video').replace(/[\\/:*?"<>|]/g,'').slice(0,50)+'.mp4';
+  if(window.AndroidDownloader){window.AndroidDownloader.download(currentStreamUrl,name);alert('Скачивание пошло!');}
+  else window.open(currentStreamUrl,'_blank');
+}
+function closePlayer(){clearMedia();document.getElementById('playerScreen').style.display='none';document.getElementById('playerHolder').innerHTML='';}
 
 // ===== ЛАЙКИ / СОХРАНЁННЫЕ / ИСТОРИЯ / ПОДПИСКИ =====
 function toggleSaveCurrent(){if(!currentVideo)return;let saved=JSON.parse(localStorage.getItem('tuktup_saved')||'[]');if(saved.some(s=>s.id===currentVideo.id))saved=saved.filter(s=>s.id!==currentVideo.id);else saved.unshift(currentVideo);localStorage.setItem('tuktup_saved',JSON.stringify(saved));updateSaveBtn();syncUserUI();}
@@ -519,7 +640,7 @@ function renderHistory(){const list=document.getElementById('historyList');const
 function removeHistory(id){let hist=JSON.parse(localStorage.getItem('tuktup_history')||'[]');hist=hist.filter(h=>h.id!==id);localStorage.setItem('tuktup_history',JSON.stringify(hist));renderHistory();syncUserUI();}
 function clearHistory(){localStorage.removeItem('tuktup_history');renderHistory();syncUserUI();}
 
-// ===== SHORTS (СО ЗВУКОМ) =====
+// ===== SHORTS (СО ЗВУКОМ ЧЕРЕЗ DASH/MUXED) =====
 async function loadShorts(){
   const box=document.getElementById('shortsList');
   box.innerHTML='<div class="loading" style="color:#fff">Загружаем Shorts...</div>';
@@ -532,20 +653,35 @@ async function loadShorts(){
 async function loadShortInline(id){
   const card=document.getElementById('short-'+id);if(!card)return;
   card.innerHTML='<div class="loading" style="color:#fff;position:absolute;inset:0;display:flex;align-items:center;justify-content:center">Загружаем...</div>';
-  const streams=await getStreams(id);
+  const opts=await getStreams(id);
   const info=videoCache[id]||{id,title:'Shorts',uploader:'Автор'};
-  if(!streams.length){ playVideo(id); return; }
-  const v=document.createElement('video');
-  v.controls=true;v.autoplay=true;v.loop=true;v.playsInline=true;v.preload='auto';
-  v.muted=false;v.volume=1;
-  v.setAttribute('playsinline','');v.setAttribute('referrerpolicy','no-referrer');
-  v.src=streams[0].url;
-  card.innerHTML='';card.appendChild(v);
+  if(!opts.length){ playVideo(id); return; }
+  const opt=opts[0];
+  addToHistory(info);
+
+  if(opt.type==='dash'){
+    const v=document.createElement('video');
+    v.controls=true;v.autoplay=true;v.loop=true;v.playsInline=true;v.preload='auto';
+    v.muted=true;v.setAttribute('playsinline','');
+    v.src=opt.videoUrl;
+    const audio=new Audio(opt.audioUrl);
+    card.innerHTML='';card.appendChild(v);
+    const start=()=>{try{audio.currentTime=v.currentTime;audio.play().catch(()=>{});}catch(e){}};
+    v.addEventListener('play',start);
+    v.addEventListener('pause',()=>audio.pause());
+    v.addEventListener('loadeddata',()=>{v.play().catch(()=>{});start();});
+    currentAudioEl=audio;
+  } else {
+    const v=document.createElement('video');
+    v.controls=true;v.autoplay=true;v.loop=true;v.playsInline=true;v.preload='auto';
+    v.muted=false;v.volume=1;v.setAttribute('playsinline','');
+    v.src=opt.videoUrl;
+    card.innerHTML='';card.appendChild(v);
+    v.addEventListener('loadeddata',()=>{v.play().catch(()=>{});});
+  }
   const ov=document.createElement('div');ov.className='short-overlay';
   ov.innerHTML=`<div class="title" onclick="playVideo('${id}')">${info.title}</div><div class="sub">${info.uploader}</div>`;
   card.appendChild(ov);
-  attemptPlayWithSound(v, card);
-  addToHistory(info);
 }
 
 // ===== КАНАЛ =====
@@ -570,7 +706,7 @@ function closeChannel(){document.getElementById('channelScreen').style.display='
 function openDB(){return new Promise((res,rej)=>{const req=indexedDB.open('TukTubDB',1);req.onupgradeneeded=()=>req.result.createObjectStore('videos',{keyPath:'id'});req.onsuccess=()=>res(req.result);req.onerror=()=>rej(req.error);});}
 async function uploadLocalVideo(event){const file=event.target.files[0];if(!file)return;const db=await openDB();const tx=db.transaction('videos','readwrite');const id='local-'+Date.now();tx.objectStore('videos').put({id,name:file.name,blob:file});tx.oncomplete=()=>{alert('Видео сохранено локально!');showLocalVideos();};}
 async function showLocalVideos(){showScreen('home');const db=await openDB();const req=db.transaction('videos','readonly').objectStore('videos').getAll();req.onsuccess=()=>{const list=req.result;const grid=document.getElementById('homeGrid');if(!list.length){grid.innerHTML='<div class="loading">Локальных видео нет</div>';return;}grid.innerHTML=list.map(v=>{const url=URL.createObjectURL(v.blob);return `<div class="card"><div class="thumb-wrap" onclick="playLocal('${url}')"><div class="loading">▶</div></div><div class="info"><div class="title">${v.name}</div></div></div>`;}).join('');};}
-function playLocal(url){document.getElementById('playerScreen').style.display='block';const holder=document.getElementById('playerHolder');holder.innerHTML=`<video controls autoplay playsinline src="${url}"></video>`;currentVideoEl=holder.querySelector('video');currentVideoEl.muted=false;currentVideoEl.volume=1;document.getElementById('playerTitle').innerText='Локальное видео';currentVideo={id:'local',title:'Локальное видео',uploader:(getUser()&&getUser().displayName)||'Я'};currentStreamUrl=url;}
+function playLocal(url){clearMedia();document.getElementById('playerScreen').style.display='block';const holder=document.getElementById('playerHolder');holder.innerHTML=`<video controls autoplay playsinline src="${url}"></video>`;currentVideoEl=holder.querySelector('video');currentVideoEl.muted=false;currentVideoEl.volume=1;document.getElementById('playerTitle').innerText='Локальное видео';currentVideo={id:'local',title:'Локальное видео',uploader:(getUser()&&getUser().displayName)||'Я'};currentStreamUrl=url;}
 
 // ===== СТАРТ =====
 (function init(){
