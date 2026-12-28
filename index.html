@@ -258,7 +258,7 @@ function getVisitorData(){
   if(cachedVisitorData)return cachedVisitorData;
   try{
     const r=nativePost('https://www.youtube.com/youtubei/v1/visitor_id?prettyPrint=false',{
-      context:{client:{clientName:'ANDROID',clientVersion:'19.44.38',androidSdkVersion:30,osName:'Android',osVersion:'11',hl:'ru',gl:'RU'}}
+      context:{client:{clientName:'VISIONOS',clientVersion:'1.02',deviceMake:'Apple',osName:'visionOS',osVersion:'26.5.23O471',hl:'ru',gl:'RU'}}
     });
     if(r && r.responseContext && r.responseContext.visitorData){
       cachedVisitorData=r.responseContext.visitorData;
@@ -321,7 +321,7 @@ function normalizeVideo(v){const id=v.videoId||v.id;if(!id)return null;const inf
 
 function renderVideoCards(videos,containerId){const box=document.getElementById(containerId);if(!videos||!videos.length){box.innerHTML='<div class="loading">Ничего не найдено</div>';return;}box.innerHTML=videos.map(v=>{const info=normalizeVideo(v);if(!info)return '';return `<div class="card"><div class="thumb-wrap" onclick="playVideo('${info.id}')"><img class="thumb" src="${info.thumbnail}" onerror="this.remove()"></div><div class="info"><div class="title" onclick="playVideo('${info.id}')">${info.title}</div><div class="sub"><span class="uploader-link" onclick="openChannelByVideo('${info.id}')">${info.uploader}</span></div></div></div>`;}).join('');}
 
-// ===== ПОИСК И ЛЕНТА (НЕСКОЛЬКО ИСТОЧНИКОВ ПАРАЛЛЕЛЬНО) =====
+// ===== ПОИСК И ЛЕНТА =====
 function parseSearchResponse(json){
   const out=[];
   const contents=json.contents?.twoColumnSearchResultsRenderer?.primaryContents?.sectionListRenderer?.contents||[];
@@ -343,10 +343,10 @@ async function loadRealFeed(query){
   const visitorData=getVisitorData();
   const tasks=[];
 
-  // 1. InnerTube search
+  // 1. InnerTube search через VISIONOS
   tasks.push((async()=>{
     const payload={
-      context:{client:{clientName:'ANDROID',clientVersion:'19.44.38',androidSdkVersion:30,osName:'Android',osVersion:'11',hl:'ru',gl:'RU',...(visitorData?{visitorData}:{})}},
+      context:{client:{clientName:'VISIONOS',clientVersion:'1.02',deviceMake:'Apple',osName:'visionOS',osVersion:'26.5.23O471',hl:'ru',gl:'RU',...(visitorData?{visitorData}:{})}},
       query:query||'популярное 2026',
       params:'EgIQAQ%3D%3D'
     };
@@ -355,7 +355,7 @@ async function loadRealFeed(query){
     return [];
   })());
 
-  // 2. Piped search/trending
+  // 2. Piped
   PIPED.slice(0,4).forEach(base=>{
     tasks.push((async()=>{
       const q=query||'музыка';
@@ -371,7 +371,7 @@ async function loadRealFeed(query){
     })());
   });
 
-  // 3. Invidious search
+  // 3. Invidious
   INV.slice(0,3).forEach(base=>{
     tasks.push((async()=>{
       const q=query||'музыка';
@@ -419,7 +419,7 @@ async function doSearch(){
   renderVideoCards(real.length?real:(local.length?local:CATALOG),'homeGrid');
 }
 
-// ===== ТОЛЬКО MUXED MP4 СО ЗВУКОМ (БЕЗ DASH/4K) =====
+// ===== ПОТОКИ: VISIONOS / TVHTML5 / COBALT / INVIDIOUS =====
 async function getStreams(videoId){
   const candidates=[];
   const visitorData=getVisitorData();
@@ -431,19 +431,65 @@ async function getStreams(videoId){
 
   const tasks=[];
 
-  // 1. Cobalt (склеенный поток 720p со звуком)
+  // 1. VISIONOS — основной рабочий клиент
+  tasks.push((async()=>{
+    const payload={
+      context:{client:{clientName:'VISIONOS',clientVersion:'1.02',deviceMake:'Apple',osVersion:'26.5.23O471',hl:'ru',gl:'RU',...(visitorData?{visitorData}:{})}},
+      videoId,contentCheckOk:true,racyCheckOk:true
+    };
+    const data=nativePost('https://www.youtube.com/youtubei/v1/player?prettyPrint=false',payload);
+    if(data&&data.streamingData&&data.streamingData.formatStreams){
+      data.streamingData.formatStreams.forEach(f=>{
+        if(f.url&&f.mimeType&&f.mimeType.includes('mp4')){
+          const q=f.qualityLabel||'360p';
+          addCandidate(f.url,q+' (VISIONOS, со звуком)',1);
+        }
+      });
+    }
+  })());
+
+  // 2. TVHTML5_SIMPLY_EMBEDDED_PLAYER — второй рабочий клиент
+  tasks.push((async()=>{
+    const payload={
+      context:{client:{clientName:'TVHTML5_SIMPLY_EMBEDDED_PLAYER',clientVersion:'2.0',hl:'ru',gl:'RU',...(visitorData?{visitorData}:{})}},
+      videoId,contentCheckOk:true,racyCheckOk:true
+    };
+    const data=nativePost('https://www.youtube.com/youtubei/v1/player?prettyPrint=false',payload);
+    if(data&&data.streamingData&&data.streamingData.formatStreams){
+      data.streamingData.formatStreams.forEach(f=>{
+        if(f.url&&f.mimeType&&f.mimeType.includes('mp4')){
+          const q=f.qualityLabel||'360p';
+          addCandidate(f.url,q+' (TV, со звуком)',2);
+        }
+      });
+    }
+  })());
+
+  // 3. Cobalt — склеенный поток
   COBALT.forEach(api=>{
     tasks.push((async()=>{
       const body={url:'https://www.youtube.com/watch?v='+videoId,videoQuality:'720'};
       const d=await getJson(api,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(body)},3500);
       if(d){
-        if(d.url)addCandidate(d.url,'720p (Cobalt, со звуком)',1);
-        if(d.picker&&d.picker[0]&&d.picker[0].url)addCandidate(d.picker[0].url,'720p (Cobalt, со звуком)',1);
+        if(d.url)addCandidate(d.url,'720p (Cobalt, со звуком)',3);
+        if(d.picker&&d.picker[0]&&d.picker[0].url)addCandidate(d.picker[0].url,'720p (Cobalt, со звуком)',3);
       }
     })());
   });
 
-  // 2. Piped (videoStreams videoOnly=false — готовый mp4 со звуком)
+  // 4. Invidious local=true
+  INV.forEach(base=>{
+    tasks.push((async()=>{
+      const d=await getJson(base+'/api/v1/videos/'+videoId+'?local=true',{},3000);
+      if(d&&d.formatStreams){
+        d.formatStreams.forEach(s=>{
+          if(s.url&&s.container==='mp4')addCandidate(s.url,(s.qualityLabel||'360p')+' (прокси, со звуком)',4);
+        });
+      }
+    })());
+  });
+
+  // 5. Piped (только muxed)
   PIPED.forEach(base=>{
     tasks.push((async()=>{
       const d=await getJson(base+'/streams/'+videoId,{},3000);
@@ -451,55 +497,15 @@ async function getStreams(videoId){
         d.videoStreams.filter(s=>s.url&&s.mimeType&&s.mimeType.includes('mp4')&&!s.videoOnly).forEach(s=>{
           const q=s.quality||'360p';
           const h=parseInt(q)||360;
-          if(h<=720)addCandidate(s.url,q+' (Piped, со звуком)',2);
+          if(h<=720)addCandidate(s.url,q+' (Piped, со звуком)',5);
         });
       }
     })());
   });
 
-  // 3. Invidious local=true (itag 18/22 — со звуком)
-  INV.forEach(base=>{
-    tasks.push((async()=>{
-      const d=await getJson(base+'/api/v1/videos/'+videoId+'?local=true',{},3000);
-      if(d&&d.formatStreams){
-        d.formatStreams.forEach(s=>{
-          if(s.url&&s.container==='mp4')addCandidate(s.url,(s.qualityLabel||'360p')+' (прокси, со звуком)',3);
-        });
-      }
-    })());
-  });
+  // Ждём максимум 4 секунды
+  await Promise.race([Promise.allSettled(tasks),new Promise(r=>setTimeout(r,4000))]);
 
-  // 4. InnerTube (только formatStreams muxed)
-  const clients=[
-    {clientName:'ANDROID',clientVersion:'19.44.38',androidSdkVersion:30,osName:'Android',osVersion:'11'},
-    {clientName:'IOS',clientVersion:'19.45.4',deviceMake:'Apple',deviceModel:'iPhone16,2',osName:'iOS',osVersion:'18.1.0.22B83'},
-    {clientName:'TVHTML5_SIMPLY_EMBEDDED_PLAYER',clientVersion:'2.0'},
-    {clientName:'WEB_EMBEDDED_PLAYER',clientVersion:'1.20241201.00.00'}
-  ];
-
-  clients.forEach(c=>{
-    tasks.push((async()=>{
-      const payload={
-        context:{client:{...c,hl:'ru',gl:'RU',...(visitorData?{visitorData}:{})}},
-        videoId,contentCheckOk:true,racyCheckOk:true
-      };
-      const data=nativePost('https://www.youtube.com/youtubei/v1/player?prettyPrint=false',payload);
-      if(data&&data.streamingData&&data.streamingData.formatStreams){
-        data.streamingData.formatStreams.forEach(f=>{
-          if(f.url&&f.mimeType&&f.mimeType.includes('mp4')){
-            const q=f.qualityLabel||'360p';
-            const h=parseInt(q)||360;
-            if(h<=720)addCandidate(f.url,q+' (со звуком)',4);
-          }
-        });
-      }
-    })());
-  });
-
-  // Ждём максимум 3.2 секунды, потом берём что успело прийти
-  await Promise.race([Promise.allSettled(tasks),new Promise(r=>setTimeout(r,3200))]);
-
-  // Убираем дубликаты и сортируем: приоритет 720p/480p/360p
   const seen=new Set();
   const unique=[];
   candidates.sort((a,b)=>{
@@ -651,7 +657,7 @@ function renderHistory(){const list=document.getElementById('historyList');const
 function removeHistory(id){let hist=JSON.parse(localStorage.getItem('tuktup_history')||'[]');hist=hist.filter(h=>h.id!==id);localStorage.setItem('tuktup_history',JSON.stringify(hist));renderHistory();syncUserUI();}
 function clearHistory(){localStorage.removeItem('tuktup_history');renderHistory();syncUserUI();}
 
-// ===== SHORTS (MUXED СО ЗВУКОМ) =====
+// ===== SHORTS =====
 async function loadShorts(){
   const box=document.getElementById('shortsList');
   box.innerHTML='<div class="loading" style="color:#fff">Загружаем Shorts...</div>';
