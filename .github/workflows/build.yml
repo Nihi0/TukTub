@@ -36,27 +36,20 @@ jobs:
           cd app
           cordova platform add android@15.0.0
 
-          # Рисуем иконку
           convert -size 432x432 xc:'#0f0f0f' \
             -fill '#ff2a55' -draw "roundrectangle 36,36 396,396 70,70" \
             -fill white -draw "rectangle 150,110 282,150" \
             -draw "rectangle 196,110 236,330" /tmp/icon.png
 
-          # Убираем конфликтные папки v26 и xml, чтобы не было Duplicate resources
           RES=platforms/android/app/src/main/res
-          rm -rf $RES/mipmap-anydpi* $RES/mipmap-*-v26
-          rm -f $RES/mipmap-*/ic_launcher.xml $RES/mipmap-*/ic_launcher_round.xml
-
-          # Кладём иконку в стандартные 5 папок
-          for SPEC in "mdpi:48" "hdpi:72" "xhdpi:96" "xxhdpi:144" "xxxhdpi:192"; do
-            D=${SPEC%%:*}
-            S=${SPEC##*:}
-            mkdir -p $RES/mipmap-$D
-            convert /tmp/icon.png -resize ${S}x${S} $RES/mipmap-$D/ic_launcher.png
-            convert /tmp/icon.png -resize ${S}x${S} $RES/mipmap-$D/ic_launcher_round.png
+          for DIR in $RES/mipmap-*; do
+            if [ -d "$DIR" ]; then
+              cp /tmp/icon.png "$DIR/ic_launcher.png"
+              cp /tmp/icon.png "$DIR/ic_launcher_round.png" 2>/dev/null || true
+            fi
           done
+          rm -rf $RES/mipmap-anydpi-v26
 
-          # Нативное скачивание в папку Загрузки
           mkdir -p platforms/android/app/src/main/java/com/tuktup/app
           cat << 'EOF' > platforms/android/app/src/main/java/com/tuktup/app/MainActivity.java
           package com.tuktup.app;
@@ -69,6 +62,13 @@ jobs:
           import android.os.Environment;
           import android.webkit.JavascriptInterface;
           import org.apache.cordova.*;
+          import java.io.BufferedReader;
+          import java.io.InputStream;
+          import java.io.InputStreamReader;
+          import java.io.OutputStream;
+          import java.net.HttpURLConnection;
+          import java.net.URL;
+          import java.nio.charset.StandardCharsets;
 
           public class MainActivity extends CordovaActivity {
               @Override
@@ -79,7 +79,6 @@ jobs:
                       moveTaskToBack(true);
                   }
                   loadUrl(launchUrl);
-
                   WebView webView = (WebView) appView.getView();
                   webView.addJavascriptInterface(new DownloadBridge(this), "AndroidDownloader");
               }
@@ -99,6 +98,39 @@ jobs:
                       req.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
                       req.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, filename);
                       dm.enqueue(req);
+                  }
+
+                  @JavascriptInterface
+                  public String postJson(String urlStr, String body) {
+                      HttpURLConnection conn = null;
+                      try {
+                          URL url = new URL(urlStr);
+                          conn = (HttpURLConnection) url.openConnection();
+                          conn.setConnectTimeout(9000);
+                          conn.setReadTimeout(9000);
+                          conn.setRequestMethod("POST");
+                          conn.setRequestProperty("Content-Type", "application/json");
+                          conn.setRequestProperty("User-Agent", "com.google.android.apps.youtube.vr.oculus/1.65.10 (Linux; U; Android 12L; eureka-user Build/SQ3A.220605.009.A1) gzip");
+                          conn.setDoOutput(true);
+                          OutputStream os = conn.getOutputStream();
+                          os.write(body.getBytes(StandardCharsets.UTF_8));
+                          os.flush();
+                          os.close();
+                          int code = conn.getResponseCode();
+                          InputStream is = (code >= 400) ? conn.getErrorStream() : conn.getInputStream();
+                          if (is == null) return "{}";
+                          BufferedReader br = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8));
+                          StringBuilder sb = new StringBuilder();
+                          String line;
+                          while ((line = br.readLine()) != null) sb.append(line);
+                          br.close();
+                          return sb.toString();
+                      } catch (Exception e) {
+                          String msg = e.getMessage() != null ? e.getMessage() : e.toString();
+                          return "{\"error\":\"" + msg.replace("\"", "'") + "\"}";
+                      } finally {
+                          if (conn != null) conn.disconnect();
+                      }
                   }
               }
           }
