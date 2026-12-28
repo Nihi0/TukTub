@@ -9,7 +9,6 @@
 *{margin:0;padding:0;box-sizing:border-box;font-family:system-ui,-apple-system,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
 body{background:var(--bg);color:var(--text);padding-bottom:86px;overflow-x:hidden}
 .card,.btn,.nav-item,.chip,.list-item,.screen,.short-card{transition:transform var(--anim-ms),background var(--anim-ms),opacity var(--anim-ms)}
-
 #authScreen{position:fixed;inset:0;background:var(--bg);z-index:100;display:flex;flex-direction:column;justify-content:center;padding:24px;overflow-y:auto}
 .auth-logo{font-size:38px;font-weight:900;color:var(--accent);text-align:center;margin-bottom:8px}
 .auth-sub{text-align:center;color:var(--muted);font-size:14px;margin-bottom:24px}
@@ -18,19 +17,16 @@ body{background:var(--bg);color:var(--text);padding-bottom:86px;overflow-x:hidde
 .auth-card input{width:100%;padding:13px 14px;border-radius:12px;border:1px solid #2f2f38;background:var(--surface2);color:#fff;font-size:15px;outline:none}
 .auth-btn{width:100%;margin-top:18px;padding:14px;border-radius:14px;border:none;background:var(--accent);color:#fff;font-size:16px;font-weight:bold;cursor:pointer}
 .auth-switch{text-align:center;margin-top:14px;font-size:13px;color:var(--muted);cursor:pointer}
-
 header{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;background:rgba(11,11,13,0.92);backdrop-filter:blur(10px);position:sticky;top:0;z-index:30;border-bottom:1px solid #1f1f26}
 .logo{font-size:23px;font-weight:900;color:var(--accent)}
 .top-avatar{width:36px;height:36px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:bold;overflow:hidden;cursor:pointer}
 .top-avatar img{width:100%;height:100%;object-fit:cover}
-
 .search-wrap{padding:12px 14px 6px}
 .search{width:100%;background:var(--surface);border:1px solid #26262e;border-radius:14px;padding:12px 16px;color:#fff;font-size:15px;outline:none}
 .chips{display:flex;gap:8px;padding:10px 14px 12px;overflow-x:auto;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
 .chip{background:var(--surface2);padding:8px 15px;border-radius:20px;font-size:13px;font-weight:600;white-space:nowrap;cursor:pointer}
 .chip.active{background:#fff;color:#000}
-
 .grid{display:grid;gap:18px;padding:6px 14px 20px}
 .card{background:var(--surface);border-radius:var(--radius);overflow:hidden;border:1px solid #202027}
 .thumb-wrap{position:relative;aspect-ratio:16/9;background:linear-gradient(135deg,#1c1c24,#2a1a22);cursor:pointer;display:flex;align-items:center;justify-content:center}
@@ -40,12 +36,10 @@ header{display:flex;justify-content:space-between;align-items:center;padding:14p
 .sub{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .uploader-link{color:#d8d8e2;font-weight:600;cursor:pointer}
 .loading{text-align:center;padding:40px 20px;color:var(--muted);font-size:14px}
-
 .nav{position:fixed;bottom:12px;left:12px;right:12px;height:64px;background:rgba(24,24,29,0.96);backdrop-filter:blur(14px);border-radius:22px;border:1px solid #2a2a33;display:flex;align-items:center;justify-content:space-around;z-index:40;box-shadow:0 8px 24px rgba(0,0,0,0.5)}
 .nav-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;color:var(--muted);cursor:pointer;padding:6px 0}
 .nav-item .ico{font-size:20px;line-height:1}
 .nav-item.active{color:var(--accent);font-weight:700}
-
 #playerScreen{display:none;position:fixed;inset:0;background:#000;z-index:60;overflow-y:auto;padding-bottom:40px}
 .player-topbar{position:sticky;top:0;background:rgba(0,0,0,0.88);backdrop-filter:blur(8px);padding:12px 14px;display:flex;align-items:center;gap:12px;z-index:65}
 .backBtn{background:var(--surface2);color:#fff;border:none;padding:9px 14px;border-radius:12px;font-size:14px;cursor:pointer;font-weight:600}
@@ -61,10 +55,8 @@ header{display:flex;justify-content:space-between;align-items:center;padding:14p
 .btn.liked{background:#2e7d32;color:#fff}
 .btn.disliked{background:#b71c1c;color:#fff}
 .quality-select{background:var(--surface2);color:#fff;border:none;padding:10px;border-radius:12px;font-size:14px;font-weight:600}
-
 .screen{display:none;padding:14px}
 .screen h2{font-size:20px;font-weight:800;margin-bottom:14px}
-
 .profile-header{background:linear-gradient(135deg,var(--surface),#1c1c24);border-radius:22px;padding:20px 16px;text-align:center;border:1px solid #2a2a33;margin-bottom:12px}
 .avatar-big{width:92px;height:92px;border-radius:50%;background:var(--accent);margin:0 auto 12px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:800;overflow:hidden;border:3px solid var(--accent)}
 .avatar-big img{width:100%;height:100%;object-fit:cover}
@@ -75,14 +67,12 @@ header{display:flex;justify-content:space-between;align-items:center;padding:14p
 .profile-stats{display:flex;justify-content:center;gap:20px;margin-top:12px}
 .stat b{display:block;font-size:16px}
 .stat span{font-size:11px;color:var(--muted)}
-
 .setting-box{background:var(--surface);padding:14px;border-radius:var(--radius);margin-top:12px;border:1px solid #202027}
 .setting-box label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
 .setting-box input{width:100%;padding:11px;border-radius:11px;border:1px solid #2c2c35;background:var(--surface2);color:#fff;font-size:14px;outline:none;margin-bottom:8px}
 .color-row{display:flex;gap:10px;margin-top:6px;flex-wrap:wrap}
 .color-dot{width:32px;height:32px;border-radius:50%;cursor:pointer;border:2px solid transparent}
 .color-dot.active{border-color:#fff;transform:scale(1.08)}
-
 .list-item{display:flex;gap:12px;background:var(--surface);border-radius:14px;padding:10px;margin-bottom:10px;cursor:pointer;border:1px solid #202027;position:relative}
 .list-item img{width:115px;height:65px;object-fit:cover;border-radius:10px}
 .list-info{flex:1;min-width:0}
@@ -90,7 +80,6 @@ header{display:flex;justify-content:space-between;align-items:center;padding:14p
 .history-row{padding:10px 4px;border-bottom:1px solid #22222a;font-size:14px;cursor:pointer;display:flex;justify-content:space-between;gap:10px;align-items:center}
 .history-row span{color:var(--muted);font-size:12px}
 .delete-btn{background:transparent;border:none;color:#ff6b6b;font-size:18px;cursor:pointer;padding:0 6px;line-height:1}
-
 #shortsScreen{padding:0}
 #shortsList{height:calc(100vh - 145px);overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none}
 #shortsList::-webkit-scrollbar{display:none}
@@ -100,7 +89,6 @@ header{display:flex;justify-content:space-between;align-items:center;padding:14p
 .short-overlay .title{font-size:15px;margin-bottom:4px;pointer-events:auto}
 .short-overlay .sub{pointer-events:auto}
 .short-play-btn{position:absolute;inset:0;margin:auto;width:64px;height:64px;border-radius:50%;background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;font-size:28px;color:#fff;border:2px solid rgba(255,255,255,0.4)}
-
 #channelScreen{display:none;position:fixed;inset:0;background:var(--bg);z-index:55;overflow-y:auto;padding-bottom:90px}
 .channel-banner{height:100px;background:linear-gradient(135deg,var(--accent),#300)}
 .channel-info{padding:0 16px 12px;margin-top:-34px}
@@ -226,13 +214,6 @@ const CATALOG=[
   {id:'hTWKbfoikeg',title:'Nirvana - Smells Like Teen Spirit',uploader:'Nirvana',category:'музыка'},
   {id:'YQHsXMglC9A',title:'Adele - Hello',uploader:'Adele',category:'музыка'},
   {id:'CevxZvSJLk8',title:'Katy Perry - Roar',uploader:'Katy Perry',category:'музыка'},
-  {id:'RgKAFK5djSk',title:'Wiz Khalifa - See You Again',uploader:'Wiz Khalifa',category:'музыка'},
-  {id:'09R8_2nJtjg',title:'Maroon 5 - Sugar',uploader:'Maroon 5',category:'музыка'},
-  {id:'JGwWNGJdvx8',title:'Ed Sheeran - Shape of You',uploader:'Ed Sheeran',category:'музыка'},
-  {id:'2Vv-BfVoq4g',title:'Ed Sheeran - Perfect',uploader:'Ed Sheeran',category:'музыка'},
-  {id:'60ItHLz5WEA',title:'Alan Walker - Faded',uploader:'Alan Walker',category:'музыка'},
-  {id:'1G4isv_Fylg',title:'Coldplay - Paradise',uploader:'Coldplay',category:'музыка'},
-  {id:'RBumgq5yVrA',title:'Passenger - Let Her Go',uploader:'Passenger',category:'музыка'},
   {id:'M7FIvfx5J10',title:'Grand Theft Auto V — трейлер',uploader:'Rockstar Games',category:'игры'},
   {id:'QkkoHAzjnUs',title:'GTA V — Official Trailer',uploader:'Rockstar Games',category:'игры'},
   {id:'jNQXAC9IVRw',title:'Первое видео в истории',uploader:'jawed',category:'игры'},
@@ -241,38 +222,40 @@ const CATALOG=[
   {id:'PkZNo7MFNFg',title:'JavaScript — полный курс',uploader:'freeCodeCamp',category:'обучение'},
   {id:'rfscVS0vtbw',title:'Python для начинающих',uploader:'freeCodeCamp',category:'обучение'},
   {id:'bMknfKXIFA8',title:'React — курс для новичков',uploader:'freeCodeCamp',category:'обучение'},
-  {id:'aircAruvnKk',title:'Нейросети — как это работает',uploader:'3Blue1Brown',category:'обучение'},
   {id:'zSWdZVtXT7E',title:'Интерстеллар — трейлер',uploader:'КиноТрейлер',category:'фильмы'},
   {id:'YoHD9XEInc0',title:'Начало — трейлер',uploader:'КиноТрейлер',category:'фильмы'},
   {id:'TcMBFSGVi1c',title:'Мстители: Финал — трейлер',uploader:'КиноТрейлер',category:'фильмы'},
   {id:'JfVOs4VSpmA',title:'Человек-паук — трейлер',uploader:'КиноТрейлер',category:'фильмы'},
-  {id:'Lm8p5rlrSkY',title:'Классика кино — трейлер',uploader:'КиноТрейлер',category:'фильмы'},
   {id:'jNQXAC9IVRw',title:'Короткое видео #1',uploader:'Shorts',category:'shorts'},
-  {id:'M7lc1UVf-VE',title:'Короткое видео #2',uploader:'Shorts',category:'shorts'},
-  {id:'dQw4w9WgXcQ',title:'Короткое видео #3',uploader:'Shorts',category:'shorts'},
-  {id:'9bZkp7q19f0',title:'Короткое видео #4',uploader:'Shorts',category:'shorts'},
-  {id:'fJ9rUzIMcZQ',title:'Короткое видео #5',uploader:'Shorts',category:'shorts'},
-  {id:'CevxZvSJLk8',title:'Короткое видео #6',uploader:'Shorts',category:'shorts'}
+  {id:'dQw4w9WgXcQ',title:'Короткое видео #2',uploader:'Shorts',category:'shorts'},
+  {id:'9bZkp7q19f0',title:'Короткое видео #3',uploader:'Shorts',category:'shorts'}
 ];
 
 const PROXIES=['https://invidious.f5.si','https://inv.nadeko.net','https://yewtu.be','https://invidious.nerdvpn.de'];
-const CORS_GATEWAYS=[
-  u=>'https://api.allorigins.win/raw?url='+encodeURIComponent(u),
-  u=>'https://corsproxy.io/?url='+encodeURIComponent(u),
-  u=>'https://api.codetabs.com/v1/proxy?quest='+encodeURIComponent(u)
-];
-
 const videoCache={};
 let currentVideo=null,currentStreams=[],currentStreamUrl='',currentChannel='',authMode='register';
-let currentCatalog=[...CATALOG];
 
 function thumbUrl(id){return `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;}
 
-// ===== ПРОФИЛЬ (без изменений) =====
+// ===== НАТИВНЫЙ ЗАПРОС В ОБХОД CORS =====
+function nativePost(url, obj){
+  if(window.AndroidDownloader && window.AndroidDownloader.postJson){
+    try{
+      const raw = window.AndroidDownloader.postJson(url, JSON.stringify(obj));
+      if(!raw) return null;
+      const data = JSON.parse(raw);
+      if(data && data.error) return null;
+      return data;
+    }catch(e){ return null; }
+  }
+  return null;
+}
+
+// ===== ПРОФИЛЬ =====
 function getUser(){try{return JSON.parse(localStorage.getItem('tuktup_user')||'null');}catch(e){return null;}}
 function toggleAuthMode(){authMode=authMode==='register'?'login':'register';document.getElementById('authActionBtn').innerText=authMode==='register'?'Создать профиль':'Войти';document.getElementById('authSubtitle').innerText=authMode==='register'?'Создай профиль':'Войди в профиль';document.getElementById('authSwitch').innerText=authMode==='register'?'Уже есть профиль? Войти':'Нет профиля? Создать';}
 function handleAuth(){const name=document.getElementById('regName').value.trim();const username=document.getElementById('regUsername').value.trim().replace(/^@/,'').toLowerCase();const link=document.getElementById('regLink').value.trim();const pass=document.getElementById('regPass').value.trim();const existing=getUser();if(authMode==='register'){if(!name||!username||!pass)return alert('Заполни имя, никнейм и пароль');localStorage.setItem('tuktup_user',JSON.stringify({displayName:name,username,link:link||'',pass,bio:'Мой канал в TukTub',avatar:''}));closeAuth();}else{if(!existing)return alert('Профиль ещё не создан. Нажми «Создать».');if(username&&username!==existing.username.toLowerCase())return alert('Неверный никнейм');if(pass&&pass!==existing.pass)return alert('Неверный пароль');closeAuth();}}
-function closeAuth(){document.getElementById('authScreen').style.display='none';syncUserUI();showScreen('home');filterCatalog('all',document.querySelector('.chip'));}
+function closeAuth(){document.getElementById('authScreen').style.display='none';syncUserUI();showScreen('home');loadRealFeed();}
 function logout(){if(!confirm('Выйти?'))return;localStorage.removeItem('tuktup_user');document.getElementById('authScreen').style.display='flex';}
 function syncUserUI(){const u=getUser();if(!u)return;const initial=(u.displayName||'N')[0].toUpperCase();const avatarHTML=u.avatar?`<img src="${u.avatar}">`:initial;document.getElementById('topAvatar').innerHTML=avatarHTML;document.getElementById('profileAvatar').innerHTML=avatarHTML;document.getElementById('profileName').innerText=u.displayName||'Имя';document.getElementById('profileHandle').innerText='@'+(u.username||'user');document.getElementById('profileBio').innerText=u.bio||'Мой канал в TukTub';document.getElementById('profileLink').innerText=u.link?'🔗 '+u.link:'';document.getElementById('editName').value=u.displayName||'';document.getElementById('editUsername').value=u.username||'';document.getElementById('editLink').value=u.link||'';document.getElementById('editBio').value=u.bio||'';document.getElementById('statSaved').innerText=JSON.parse(localStorage.getItem('tuktup_saved')||'[]').length;document.getElementById('statHistory').innerText=JSON.parse(localStorage.getItem('tuktup_history')||'[]').length;document.getElementById('statSubs').innerText=JSON.parse(localStorage.getItem('tuktup_subs')||'[]').length;}
 function saveProfileData(){const u=getUser();if(!u)return;const name=document.getElementById('editName').value.trim();const username=document.getElementById('editUsername').value.trim().replace(/^@/,'').toLowerCase();const link=document.getElementById('editLink').value.trim();const bio=document.getElementById('editBio').value.trim();if(!name||!username)return alert('Имя и никнейм обязательны');u.displayName=name;u.username=username;u.link=link;u.bio=bio||'Мой канал в TukTub';localStorage.setItem('tuktup_user',JSON.stringify(u));syncUserUI();alert('Сохранено!');}
@@ -288,94 +271,120 @@ function setAnimSpeed(val){const speed=parseFloat(val)||1;const ms=Math.round(22
 // ===== НАВИГАЦИЯ =====
 function showScreen(name){closePlayer();document.getElementById('channelScreen').style.display='none';['home','shorts','saved','history','subs','profile'].forEach(s=>{const el=document.getElementById(s+'Screen');if(el)el.style.display=(s===name)?'block':'none';});document.querySelectorAll('.nav-item').forEach(el=>el.classList.remove('active'));const map={home:'navHome',shorts:'navShorts',profile:'navProfile'};if(map[name])document.getElementById(map[name]).classList.add('active');if(name==='saved')renderSaved();if(name==='history')renderHistory();if(name==='subs')renderSubs();if(name==='profile')syncUserUI();if(name==='shorts')loadShorts();}
 
-function normalizeVideo(v){const id=v.videoId||v.id;if(!id)return null;const info={id,title:v.title||'Без названия',uploader:v.uploader||'TukTub',thumbnail:v.thumbnail||thumbUrl(id),views:v.views||0,duration:v.duration||0,category:v.category||'все'};videoCache[id]=info;return info;}
+function normalizeVideo(v){const id=v.videoId||v.id;if(!id)return null;const info={id,title:v.title||'Без названия',uploader:v.uploader||'TukTub',thumbnail:v.thumbnail||thumbUrl(id),views:v.views||0,duration:v.duration||0};videoCache[id]=info;return info;}
 
-function renderVideoCards(videos,containerId){const box=document.getElementById(containerId);if(!videos||!videos.length){box.innerHTML='<div class="loading">Ничего не найдено</div>';return;}box.innerHTML=videos.map(v=>{const info=normalizeVideo(v);if(!info)return '';return `<div class="card"><div class="thumb-wrap" onclick="playVideo('${info.id}')"><img class="thumb" src="${info.thumbnail}" onerror="this.remove();this.parentNode.classList.add('thumb-fallback')"></div><div class="info"><div class="title" onclick="playVideo('${info.id}')">${info.title}</div><div class="sub"><span class="uploader-link" onclick="openChannelByVideo('${info.id}')">${info.uploader}</span></div></div></div>`;}).join('');}
+function renderVideoCards(videos,containerId){const box=document.getElementById(containerId);if(!videos||!videos.length){box.innerHTML='<div class="loading">Ничего не найдено</div>';return;}box.innerHTML=videos.map(v=>{const info=normalizeVideo(v);if(!info)return '';return `<div class="card"><div class="thumb-wrap" onclick="playVideo('${info.id}')"><img class="thumb" src="${info.thumbnail}" onerror="this.remove()"></div><div class="info"><div class="title" onclick="playVideo('${info.id}')">${info.title}</div><div class="sub"><span class="uploader-link" onclick="openChannelByVideo('${info.id}')">${info.uploader}</span></div></div></div>`;}).join('');}
 
-function filterCatalog(cat,chipEl){if(chipEl)document.querySelectorAll('#chips .chip').forEach(c=>c.classList.remove('active')),chipEl.classList.add('active');currentCatalog=cat==='all'?[...CATALOG]:CATALOG.filter(v=>v.category===cat);renderVideoCards(currentCatalog,'homeGrid');}
+// ===== ПОИСК И ЛЕНТА (СНАЧАЛА ЧЕРЕЗ НАТИВНЫЙ ЗАПРОС, ПОТОМ КАТАЛОГ) =====
+function parseSearchResponse(json){
+  const out=[];
+  const contents=json.contents?.twoColumnSearchResultsRenderer?.primaryContents?.sectionListRenderer?.contents||[];
+  contents.forEach(sec=>{
+    (sec.itemSectionRenderer?.contents||[]).forEach(item=>{
+      const v=item.videoRenderer;
+      if(v&&v.videoId) out.push({
+        id:v.videoId,
+        title:v.title?.runs?.[0]?.text||'Видео',
+        uploader:v.ownerText?.runs?.[0]?.text||'TukTub',
+        thumbnail:v.thumbnail?.thumbnails?.slice(-1)?.[0]?.url||thumbUrl(v.videoId)
+      });
+    });
+  });
+  return out;
+}
 
-async function doSearch(){const q=document.getElementById('searchInput').value.trim();if(!q)return filterCatalog('all',document.querySelector('.chip'));const m=q.match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([A-Za-z0-9_-]{11})/);if(m){const id=m[1];videoCache[id]=videoCache[id]||{id,title:'Видео по ссылке',uploader:'TukTub',thumbnail:thumbUrl(id)};return playVideo(id);}if(/^[A-Za-z0-9_-]{11}$/.test(q)){videoCache[q]=videoCache[q]||{id:q,title:'Видео по ссылке',uploader:'TukTub',thumbnail:thumbUrl(q)};return playVideo(q);}document.getElementById('homeGrid').innerHTML='<div class="loading">Ищем...</div>';const local=CATALOG.filter(v=>(v.title+' '+v.uploader+' '+v.category).toLowerCase().includes(q.toLowerCase()));renderVideoCards(local.length?local:CATALOG,'homeGrid');}
+async function loadRealFeed(query){
+  const payload={
+    context:{client:{clientName:'ANDROID_VR',clientVersion:'1.60.19',deviceMake:'Oculus',deviceModel:'Quest 3',androidSdkVersion:32,osName:'Android',osVersion:'12',hl:'ru',gl:'RU'}},
+    query:query||'популярное 2026',
+    params:'EgIQAQ%3D%3D'
+  };
+  const data=nativePost('https://www.youtube.com/youtubei/v1/search?prettyPrint=false',payload);
+  if(data){
+    const list=parseSearchResponse(data);
+    if(list.length) return list;
+  }
+  return [];
+}
 
-// ===== ПОТОКИ: ANDROID_VR / TVHTML5 (без PO-токена) + Invidious =====
-async function getStreams(videoId){
-  lastStreamError='';
+async function loadHomeFeed(chipEl){
+  if(chipEl)document.querySelectorAll('#chips .chip').forEach(c=>c.classList.remove('active')),chipEl.classList.add('active');
+  document.getElementById('homeGrid').innerHTML='<div class="loading">Загружаем видео...</div>';
+  const real=await loadRealFeed('популярное 2026');
+  renderVideoCards(real.length?real:CATALOG,'homeGrid');
+}
+
+function filterCatalog(cat,chipEl){
+  if(chipEl)document.querySelectorAll('#chips .chip').forEach(c=>c.classList.remove('active')),chipEl.classList.add('active');
+  if(cat==='all'){ loadHomeFeed(chipEl); return; }
+  const list=CATALOG.filter(v=>v.category===cat);
+  renderVideoCards(list,'homeGrid');
+}
+
+async function doSearch(){
+  const q=document.getElementById('searchInput').value.trim();
+  if(!q)return loadHomeFeed(document.querySelector('.chip'));
+  const m=q.match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([A-Za-z0-9_-]{11})/);
+  if(m){const id=m[1];videoCache[id]=videoCache[id]||{id,title:'Видео по ссылке',uploader:'TukTub',thumbnail:thumbUrl(id)};return playVideo(id);}
+  if(/^[A-Za-z0-9_-]{11}$/.test(q)){videoCache[q]=videoCache[q]||{id:q,title:'Видео по ссылке',uploader:'TukTub',thumbnail:thumbUrl(q)};return playVideo(q);}
+  document.getElementById('homeGrid').innerHTML='<div class="loading">Ищем...</div>';
+  const real=await loadRealFeed(q);
+  const local=CATALOG.filter(v=>(v.title+' '+v.uploader).toLowerCase().includes(q.toLowerCase()));
+  renderVideoCards(real.length?real:(local.length?local:CATALOG),'homeGrid');
+}
+
+// ===== ПОЛУЧЕНИЕ ПОТОКА ЧЕРЕЗ НАТИВНЫЙ МОСТ =====
+function extractStreams(data){
   const streams=[];
-
-  // 1. ANDROID_VR через CORS-прокси (не требует PO-токена)
-  try{
-    const payload={
-      context:{client:{clientName:'ANDROID_VR',clientVersion:'1.60.19',deviceMake:'Oculus',deviceModel:'Quest 3',androidSdkVersion:32,osName:'Android',osVersion:'12',hl:'ru',gl:'RU'}},
-      videoId,contentCheckOk:true,racyCheckOk:true
-    };
-    const target='https://www.youtube.com/youtubei/v1/player?prettyPrint=false';
-    for(const gw of CORS_GATEWAYS){
-      try{
-        const r=await fetchTimeout(gw(target),{
-          method:'POST',
-          headers:{'Content-Type':'application/json','User-Agent':'com.google.android.apps.youtube.vr.oculus/1.60.19 (Linux; U; Android 12L; eureka-user Build/SQ3A.220605.009.A1) gzip'},
-          body:JSON.stringify(payload)
-        },4500);
-        if(!r.ok) continue;
-        const data=await r.json();
-        if(data.playabilityStatus?.status==='OK'){
-          (data.streamingData?.formatStreams||[]).forEach(f=>{
-            if(f.url&&f.mimeType?.includes('mp4')) streams.push({url:f.url,quality:(f.qualityLabel||'360p')+' (со звуком)',bitrate:1000000});
-          });
-          (data.streamingData?.adaptiveFormats||[]).forEach(f=>{
-            if(f.url&&f.mimeType?.startsWith('video/mp4')) streams.push({url:f.url,quality:f.qualityLabel||'auto',bitrate:f.bitrate||0});
-          });
-          if(streams.length) return streams;
-        }
-      }catch(e){}
+  if(!data||data.playabilityStatus?.status!=='OK') return streams;
+  // Сначала muxed (со звуком)
+  (data.streamingData?.formatStreams||[]).forEach(f=>{
+    if(f.url&&f.mimeType?.includes('mp4')){
+      streams.push({url:f.url,quality:(f.qualityLabel||'360p')+' (со звуком)',bitrate:2000000});
     }
-  }catch(e){}
-
-  // 2. TVHTML5 через CORS-прокси
-  try{
-    const payload={
-      context:{client:{clientName:'TVHTML5_SIMPLY_EMBEDDED_PLAYER',clientVersion:'2.0',hl:'ru',gl:'RU'}},
-      videoId,contentCheckOk:true,racyCheckOk:true
-    };
-    const target='https://www.youtube.com/youtubei/v1/player?prettyPrint=false';
-    for(const gw of CORS_GATEWAYS){
-      try{
-        const r=await fetchTimeout(gw(target),{
-          method:'POST',
-          headers:{'Content-Type':'application/json','User-Agent':'Mozilla/5.0 (SMART-TV; Linux; Tizen 6.0) AppleWebKit/537.36'},
-          body:JSON.stringify(payload)
-        },4500);
-        if(!r.ok) continue;
-        const data=await r.json();
-        if(data.playabilityStatus?.status==='OK'){
-          (data.streamingData?.formatStreams||[]).forEach(f=>{
-            if(f.url&&f.mimeType?.includes('mp4')) streams.push({url:f.url,quality:(f.qualityLabel||'360p')+' (со звуком)',bitrate:1000000});
-          });
-          if(streams.length) return streams;
-        }
-      }catch(e){}
+  });
+  // Потом adaptive (видео отдельно)
+  (data.streamingData?.adaptiveFormats||[]).forEach(f=>{
+    if(f.url&&f.mimeType?.startsWith('video/mp4')){
+      streams.push({url:f.url,quality:f.qualityLabel||'auto',bitrate:f.bitrate||0});
     }
-  }catch(e){}
-
-  // 3. Invidious f5.si local=true
-  try{
-    const url=`https://invidious.f5.si/latest_version?id=${videoId}&itag=18&local=true`;
-    const r=await fetchTimeout(url,{method:'GET'},5000);
-    if(r.ok){
-      streams.push({url,quality:'360p (прокси)',bitrate:100000});
-      return streams;
-    }
-  }catch(e){}
-
-  if(!streams.length) lastStreamError='Все источники недоступны';
+  });
+  streams.sort((a,b)=>(b.bitrate||0)-(a.bitrate||0));
   return streams;
 }
 
-function fetchTimeout(url,opts={},ms=4500){
-  return new Promise((resolve,reject)=>{
-    const ctrl=new AbortController();
-    const t=setTimeout(()=>{ctrl.abort();reject(new Error('timeout'));},ms);
-    fetch(url,{...opts,signal:ctrl.signal}).then(r=>{clearTimeout(t);resolve(r);}).catch(e=>{clearTimeout(t);reject(e);});
-  });
+async function getStreams(videoId){
+  const clients=[
+    {clientName:'ANDROID_VR',clientVersion:'1.60.19',deviceMake:'Oculus',deviceModel:'Quest 3',androidSdkVersion:32,osName:'Android',osVersion:'12'},
+    {clientName:'IOS',clientVersion:'19.45.4',deviceMake:'Apple',deviceModel:'iPhone16,2',osName:'iOS',osVersion:'18.1.0.22B83'},
+    {clientName:'TVHTML5_SIMPLY_EMBEDDED_PLAYER',clientVersion:'2.0'}
+  ];
+
+  for(const c of clients){
+    const payload={
+      context:{client:{...c,hl:'ru',gl:'RU'}},
+      videoId,
+      contentCheckOk:true,
+      racyCheckOk:true
+    };
+    const data=nativePost('https://www.youtube.com/youtubei/v1/player?prettyPrint=false',payload);
+    if(data){
+      const streams=extractStreams(data);
+      if(streams.length) return streams;
+    }
+  }
+
+  // Резерв через Invidious local=true
+  for(const base of PROXIES){
+    try{
+      const ctrl=new AbortController();
+      const t=setTimeout(()=>ctrl.abort(),4000);
+      const r=await fetch(`${base}/latest_version?id=${videoId}&itag=18&local=true`,{signal:ctrl.signal});
+      clearTimeout(t);
+      if(r.ok) return [{url:`${base}/latest_version?id=${videoId}&itag=18&local=true`,quality:'360p (прокси)',bitrate:100000}];
+    }catch(e){}
+  }
+  return [];
 }
 
 async function playVideo(id){
@@ -393,7 +402,7 @@ async function playVideo(id){
   addToHistory(info);updateSaveBtn();updateLikeUI();updatePillSubState();
   currentStreams=await getStreams(id);
   if(!currentStreams.length){
-    holder.innerHTML='<div style="padding:20px;text-align:center;color:#fff"><div style="font-weight:bold;margin-bottom:8px">Видео недоступно</div><div style="color:#ff6b6b;font-size:13px">Попробуй другое видео или позже</div></div>';
+    holder.innerHTML='<div style="padding:20px;text-align:center;color:#fff"><div style="font-weight:bold;margin-bottom:8px">Видео недоступно</div><div style="color:#ff6b6b;font-size:13px">Включи VPN и попробуй снова (без VPN провайдер режет видеосервера)</div><button class="btn accent" style="margin-top:10px" onclick="playVideo(\''+id+'\')">🔄 Повторить</button></div>';
     return;
   }
   const qs=document.getElementById('qualitySelect');
@@ -401,10 +410,7 @@ async function playVideo(id){
   qs.style.display='inline-block';
   document.getElementById('downloadBtn').style.display='inline-block';
   function tryStream(i){
-    if(i>=currentStreams.length){
-      holder.innerHTML='<div style="padding:20px;text-align:center;color:#fff">Поток не запустился</div>';
-      return;
-    }
+    if(i>=currentStreams.length){holder.innerHTML='<div style="padding:20px;text-align:center;color:#fff">Поток не запустился</div>';return;}
     qs.value=i;currentStreamUrl=currentStreams[i].url;
     const v=document.createElement('video');
     v.controls=true;v.autoplay=true;v.playsInline=true;v.preload='auto';
@@ -443,13 +449,47 @@ function removeHistory(id){let hist=JSON.parse(localStorage.getItem('tuktup_hist
 function clearHistory(){localStorage.removeItem('tuktup_history');renderHistory();syncUserUI();}
 
 // ===== SHORTS =====
-function loadShorts(){const box=document.getElementById('shortsList');const items=CATALOG.filter(v=>v.category==='shorts');box.innerHTML=items.map(v=>`<div class="short-card" id="short-${v.id}"><img src="${thumbUrl(v.id)}" onclick="loadShortInline('${v.id}')"><div class="short-play-btn" onclick="loadShortInline('${v.id}')">▶</div><div class="short-overlay"><div class="title" onclick="playVideo('${v.id}')">${v.title}</div><div class="sub">${v.uploader}</div></div></div>`).join('');}
-function loadShortInline(id){const card=document.getElementById('short-'+id);if(!card)return;card.innerHTML='<div class="loading" style="color:#fff;position:absolute;inset:0;display:flex;align-items:center;justify-content:center">Загружаем...</div>';const info=CATALOG.find(v=>v.id===id)||{id,title:'Shorts',uploader:'Автор'};addToHistory(info);getStreams(id).then(streams=>{if(!streams.length){playVideo(id);return;}const v=document.createElement('video');v.controls=true;v.autoplay=true;v.loop=true;v.playsInline=true;v.preload='auto';v.setAttribute('playsinline','');v.setAttribute('referrerpolicy','no-referrer');v.src=streams[0].url;card.innerHTML='';card.appendChild(v);const ov=document.createElement('div');ov.className='short-overlay';ov.innerHTML=`<div class="title" onclick="playVideo('${id}')">${info.title}</div><div class="sub">${info.uploader}</div>`;card.appendChild(ov);});}
+async function loadShorts(){
+  const box=document.getElementById('shortsList');
+  box.innerHTML='<div class="loading" style="color:#fff">Загружаем Shorts...</div>';
+  let items=await loadRealFeed('shorts');
+  if(!items.length) items=CATALOG.filter(v=>v.category==='shorts');
+  if(!items.length){box.innerHTML='<div class="loading" style="color:#fff">Нет Shorts</div>';return;}
+  box.innerHTML=items.slice(0,12).map(v=>`<div class="short-card" id="short-${v.id}"><img src="${v.thumbnail||thumbUrl(v.id)}" onclick="loadShortInline('${v.id}')"><div class="short-play-btn" onclick="loadShortInline('${v.id}')">▶</div><div class="short-overlay"><div class="title" onclick="playVideo('${v.id}')">${v.title}</div><div class="sub">${v.uploader}</div></div></div>`).join('');
+}
+async function loadShortInline(id){
+  const card=document.getElementById('short-'+id);if(!card)return;
+  card.innerHTML='<div class="loading" style="color:#fff;position:absolute;inset:0;display:flex;align-items:center;justify-content:center">Загружаем...</div>';
+  const streams=await getStreams(id);
+  const info=videoCache[id]||{id,title:'Shorts',uploader:'Автор'};
+  if(!streams.length){ playVideo(id); return; }
+  const v=document.createElement('video');
+  v.controls=true;v.autoplay=true;v.loop=true;v.playsInline=true;v.preload='auto';
+  v.setAttribute('playsinline','');v.setAttribute('referrerpolicy','no-referrer');
+  v.src=streams[0].url;
+  card.innerHTML='';card.appendChild(v);
+  const ov=document.createElement('div');ov.className='short-overlay';
+  ov.innerHTML=`<div class="title" onclick="playVideo('${id}')">${info.title}</div><div class="sub">${info.uploader}</div>`;
+  card.appendChild(ov);
+  addToHistory(info);
+}
 
 // ===== КАНАЛ =====
 function openChannelByVideo(id){const info=videoCache[id];if(info)openChannel(info.uploader);}
 function openChannelFromPlayer(){if(currentVideo)openChannel(currentVideo.uploader);}
-function openChannel(uploader){if(!uploader)return;currentChannel=uploader;document.getElementById('channelName').innerText=uploader;document.getElementById('channelSub').innerText='Канал в TukTub';document.getElementById('channelAvatar').innerText=uploader[0].toUpperCase();document.getElementById('channelVideos').innerHTML='<div class="loading">Загружаем...</div>';document.getElementById('channelScreen').style.display='block';updateChannelSubBtn();const list=CATALOG.filter(v=>v.uploader===uploader);renderVideoCards(list.length?list:CATALOG.slice(0,12),'channelVideos');}
+async function openChannel(uploader){
+  if(!uploader)return;
+  currentChannel=uploader;
+  document.getElementById('channelName').innerText=uploader;
+  document.getElementById('channelSub').innerText='Канал в TukTub';
+  document.getElementById('channelAvatar').innerText=uploader[0].toUpperCase();
+  document.getElementById('channelVideos').innerHTML='<div class="loading">Загружаем...</div>';
+  document.getElementById('channelScreen').style.display='block';
+  updateChannelSubBtn();
+  const real=await loadRealFeed(uploader);
+  const local=CATALOG.filter(v=>v.uploader===uploader);
+  renderVideoCards(real.length?real:(local.length?local:CATALOG.slice(0,12)),'channelVideos');
+}
 function closeChannel(){document.getElementById('channelScreen').style.display='none';currentChannel='';}
 
 // ===== ЛОКАЛЬНЫЕ ВИДЕО =====
@@ -459,7 +499,21 @@ async function showLocalVideos(){showScreen('home');const db=await openDB();cons
 function playLocal(url){document.getElementById('playerScreen').style.display='block';document.getElementById('playerHolder').innerHTML=`<video controls autoplay playsinline src="${url}"></video>`;document.getElementById('playerTitle').innerText='Локальное видео';currentVideo={id:'local',title:'Локальное видео',uploader:(getUser()&&getUser().displayName)||'Я'};currentStreamUrl=url;}
 
 // ===== СТАРТ =====
-(function init(){applyTheme();const speed=parseFloat(localStorage.getItem('tuktup_anim_speed')||'1');document.getElementById('animSpeedRange').value=speed;setAnimSpeed(speed);const user=getUser();if(user){document.getElementById('authScreen').style.display='none';syncUserUI();showScreen('home');filterCatalog('all',document.querySelector('.chip'));}else{document.getElementById('authScreen').style.display='flex';}})();
+(function init(){
+  applyTheme();
+  const speed=parseFloat(localStorage.getItem('tuktup_anim_speed')||'1');
+  document.getElementById('animSpeedRange').value=speed;
+  setAnimSpeed(speed);
+  const user=getUser();
+  if(user){
+    document.getElementById('authScreen').style.display='none';
+    syncUserUI();
+    showScreen('home');
+    loadHomeFeed(document.querySelector('.chip'));
+  } else {
+    document.getElementById('authScreen').style.display='flex';
+  }
+})();
 </script>
 </body>
 </html>
