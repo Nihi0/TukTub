@@ -3,15 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>TukTub</title>
+<title>TukTub 2.1</title>
 <style>
 :root{
   --accent:#a855f7;--accent-2:#7c3aed;--accent-glow:rgba(168,85,247,.5);
   --bg:#0a0a0f;--surface:#14141c;--surface-2:#1c1c26;--surface-3:#252530;
   --text:#fff;--muted:#8a8a9a;--radius:18px;--anim-ms:220ms;
   --like:#ff2a6d;--dislike:#ff6b35;--saved:#ffd700;--sub:#00e676;
+  --font-family:system-ui,-apple-system,Arial,sans-serif;
 }
-*{margin:0;padding:0;box-sizing:border-box;font-family:system-ui,-apple-system,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+*{margin:0;padding:0;box-sizing:border-box;font-family:var(--font-family);-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{
   background:var(--bg);color:var(--text);padding-bottom:96px;overflow-x:hidden;
@@ -214,12 +215,15 @@ header{
 .setting-box label:first-of-type{margin-top:0}
 .setting-box input[type="text"],.setting-box input:not([type]){width:100%;padding:11px;border-radius:11px;border:1px solid #2c2c38;background:var(--surface-2);color:#fff;font-size:14px;outline:none;margin-bottom:6px;transition:border-color .2s}
 .setting-box input:focus{border-color:var(--accent)}
-.color-row{display:flex;gap:10px;flex-wrap:wrap}
-.color-dot{width:34px;height:34px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:transform .2s,border-color .2s}
+.color-row{display:flex;gap:8px;flex-wrap:wrap;max-height:180px;overflow-y:auto;padding:4px 0}
+.color-dot{width:32px;height:32px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:transform .2s,border-color .2s;flex-shrink:0}
 .color-dot.active{border-color:#fff;transform:scale(1.1)}
 .wallpaper-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
-.wallpaper-dot{width:56px;height:56px;border-radius:12px;cursor:pointer;border:2px solid transparent;transition:transform .2s,border-color .2s;background-size:cover;background-position:center}
+.wallpaper-dot{width:56px;height:56px;border-radius:12px;cursor:pointer;border:2px solid transparent;transition:transform .2s,border-color .2s;background-size:cover;background-position:center;flex-shrink:0}
 .wallpaper-dot.active{border-color:var(--accent);transform:scale(1.05)}
+.font-row{display:flex;gap:8px;flex-wrap:wrap}
+.font-btn{padding:8px 14px;border-radius:10px;background:var(--surface-2);border:1px solid #2c2c38;color:#fff;font-size:13px;cursor:pointer;transition:all .2s}
+.font-btn.active{border-color:var(--accent);background:rgba(168,85,247,.15)}
 .toggle-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid #1e1e26}
 .toggle-row:last-child{border-bottom:none}
 .toggle-row span{font-size:14px}
@@ -316,14 +320,14 @@ header{
 </head>
 <body>
 
-<!-- ============ SPLASH ============ -->
+<!-- SPLASH -->
 <div id="splashScreen">
   <div class="splash-avatar" id="splashAvatar">T</div>
   <div class="splash-brand">TUKTUB</div>
   <div class="splash-loader"></div>
 </div>
 
-<!-- ============ AUTH ============ -->
+<!-- AUTH -->
 <div id="authScreen" style="display:none">
   <div class="auth-logo">TukTub</div>
   <div class="auth-sub" id="authSubtitle">Создай профиль, чтобы начать</div>
@@ -342,8 +346,8 @@ header{
   <div class="top-avatar" id="topAvatar" onclick="showScreen('profile')">T</div>
 </header>
 
-<!-- ============ HOME ============ -->
-<div id="homeScreen" class="screen">
+<!-- HOME -->
+<div id="homeScreen" class="screen active">
   <div class="search-wrap"><input class="search" id="searchInput" placeholder="Поиск видео или ссылка..." onkeydown="if(event.key==='Enter')doSearch()"></div>
   <div class="chips" id="chips">
     <div class="chip active" data-cat="all" onclick="filterCatalog('all',this)">Все</div>
@@ -362,7 +366,7 @@ header{
 <div id="historyScreen" class="screen"><h2>🕒 История</h2><div id="historyList"></div><button class="btn" style="width:100%;margin-top:12px" onclick="clearHistory()">Очистить</button></div>
 <div id="subsScreen" class="screen"><h2>📺 Подписки</h2><div id="subsList"></div></div>
 
-<!-- ============ PROFILE ============ -->
+<!-- PROFILE -->
 <div id="profileScreen" class="screen">
   <div class="profile-cover" id="profileCover"></div>
   <div class="profile-header">
@@ -403,8 +407,10 @@ header{
 
   <div class="setting-box">
     <h3>🎨 Внешний вид</h3>
-    <label>Цвет приложения</label>
+    <label>Цвет приложения (132 цвета)</label>
     <div class="color-row" id="colorRow"></div>
+    <label style="margin-top:14px">Шрифт</label>
+    <div class="font-row" id="fontRow"></div>
     <label style="margin-top:14px">Обои</label>
     <div class="wallpaper-row" id="wallpaperRow"></div>
   </div>
@@ -424,7 +430,7 @@ header{
   <div class="setting-box">
     <h3>ℹ️ Информация</h3>
     <div class="info-row"><span>Создан</span><span id="infoCreated">—</span></div>
-    <div class="info-row"><span>Версия</span><span>TukTub 2.0</span></div>
+    <div class="info-row"><span>Версия</span><span>TukTub 2.1</span></div>
     <div class="info-row"><span>Прокси</span><span id="infoProxy">—</span></div>
     <button class="btn" style="width:100%;margin-top:10px" onclick="diagnoseWorker()">🔍 Проверить воркер</button>
     <button class="btn" style="width:100%;margin-top:8px;color:#ff6b6b" onclick="clearAllData()">🗑️ Очистить все данные</button>
@@ -433,7 +439,7 @@ header{
   <button class="btn" style="width:100%;margin-top:14px;color:#ff6b6b" onclick="logout()">Выйти</button>
 </div>
 
-<!-- ============ CHANNEL ============ -->
+<!-- CHANNEL -->
 <div id="channelScreen">
   <div class="channel-banner"></div>
   <div class="player-topbar" style="background:transparent;position:relative"><button class="backBtn" onclick="closeChannel()">← Назад</button></div>
@@ -449,7 +455,7 @@ header{
   <div id="channelVideos" class="grid"></div>
 </div>
 
-<!-- ============ PLAYER ============ -->
+<!-- PLAYER -->
 <div id="playerScreen">
   <div class="player-topbar"><button class="backBtn" onclick="closePlayer()">← Назад</button></div>
   <div id="playerHolder"></div>
@@ -476,7 +482,29 @@ header{
 
 <script>
 const PROXY='https://nihi0.gleb04973.workers.dev/?url=';
-const COLORS=['#a855f7','#ff2a55','#00c6ff','#00e676','#ffab00','#ff6b35','#ff4081','#00bcd4'];
+
+// ============ 132 ЦВЕТА ============
+const COLORS=[
+  '#ff0000','#ff1a1a','#ff3333','#ff4d4d','#ff6666','#ff8080','#ff9999','#ffb3b3','#ffcccc','#ffe6e6',
+  '#ff2a55','#ff2a6d','#ff4081','#f50057','#c51162','#d50000','#e91e63','#ec407a','#f06292','#f48fb1',
+  '#ff6d00','#ff6b35','#ff9100','#ffab00','#ffc400','#ffd600','#ffea00','#fff176','#ffee58','#fbc02d',
+  '#ff3d00','#ff5722','#ff7043','#ff8a65','#ffab91','#ffccbc','#bf360c','#d84315','#e64a19','#f4511e',
+  '#00e676','#00c853','#00e676','#69f0ae','#b9f6ca','#1de9b6','#00bfa5','#009688','#00897b','#00796b',
+  '#00c6ff','#00b0ff','#0091ea','#03a9f4','#29b6f6','#4fc3f7','#81d4fa','#b3e5fc','#0288d1','#0277bd',
+  '#a855f7','#7c3aed','#9c27b0','#ab47bc','#ce93d8','#e1bee7','#aa00ff','#d500f9','#8e24aa','#6a1b9a',
+  '#3f51b5','#3949ab','#5c6bc0','#7986cb','#9fa8da','#c5cae9','#304ffe','#536dfe','#1a237e','#283593',
+  '#ff4081','#ff80ab','#f50057','#c2185b','#e91e63','#f06292','#ff2a55','#ff2a6d','#ff6b35','#ffd700',
+  '#ff6b6b','#ffa502','#eccc68','#7bed9f','#70a1ff','#5352ed','#a4b0be','#747d8c','#57606f','#2f3542',
+  '#ff4757','#ff6348','#ffa502','#ffdd59','#7bed9f','#2ed573','#1e90ff','#3742fa','#5352ed','#a4b0be',
+  '#00bcd4','#009688','#4caf50','#8bc34a','#cddc39','#ffeb3b','#ffc107','#ff9800','#ff5722','#795548',
+  '#9e9e9e','#607d8b','#000000','#1a1a1a','#333333','#4d4d4d','#666666','#808080','#999999','#b3b3b3',
+  '#cccccc','#e6e6e6','#ffffff','#f5f5f5','#eceff1','#cfd8dc','#b0bec5','#90a4ae','#78909c','#546e7a',
+  '#455a64','#37474f','#263238','#ff8a80','#ff5252','#ff1744','#d50000','#ffd180','#ffab40','#ff6e40',
+  '#f4ff81','#eeff41','#c6ff00','#aeea00','#ccff90','#b2ff59','#76ff03','#64dd17','#80d8ff','#40c4ff'
+];
+// ограничим до 132 уникальных
+const UNIQ_COLORS=[...new Set(COLORS)].slice(0,132);
+
 const WALLPAPERS=[
   {id:'black',name:'Чёрный мат',bg:'#0a0a0f'},
   {id:'purple',name:'Фиолетовый',bg:'linear-gradient(135deg,#1a0b2e 0%,#2d1b4e 50%,#0a0a0f 100%)'},
@@ -484,6 +512,24 @@ const WALLPAPERS=[
   {id:'stars',name:'Звёзды',bg:'radial-gradient(1px 1px at 20% 30%,#fff,transparent),radial-gradient(1px 1px at 60% 70%,#c084fc,transparent),radial-gradient(2px 2px at 80% 20%,#fff,transparent),radial-gradient(1px 1px at 40% 80%,#a855f7,transparent),radial-gradient(1.5px 1.5px at 10% 60%,#fff,transparent),#0a0a0f'},
   {id:'aurora',name:'Аврора',bg:'linear-gradient(180deg,#0a0a0f 0%,#1a0b3e 30%,#2d1b6e 50%,#1a0b3e 70%,#0a0a0f 100%)'},
   {id:'dusk',name:'Ночной город',bg:'linear-gradient(180deg,#0a0a0f 0%,#1a0d2e 60%,#3d1e6d 100%)'},
+  {id:'ocean',name:'Океан',bg:'linear-gradient(180deg,#0a0a0f 0%,#0d1b3e 40%,#1e3a5f 100%)'},
+  {id:'sunset',name:'Закат',bg:'linear-gradient(180deg,#0a0a0f 0%,#3d1e1e 40%,#6d3e1e 100%)'},
+  {id:'forest',name:'Лес',bg:'linear-gradient(180deg,#0a0a0f 0%,#1a2e1a 40%,#2e4e2e 100%)'},
+  {id:'desert',name:'Пустыня',bg:'linear-gradient(180deg,#0a0a0f 0%,#3e2e1a 40%,#6d4e2e 100%)'},
+  {id:'ice',name:'Лёд',bg:'linear-gradient(180deg,#0a0a0f 0%,#1a3e4e 40%,#2e6d7e 100%)'},
+  {id:'lava',name:'Лава',bg:'linear-gradient(180deg,#0a0a0f 0%,#4e1a0a 40%,#7e2e0a 100%)'},
+  {id:'live1',name:'Живой градиент 1',bg:'linear-gradient(135deg,#1a0b2e 0%,#2d1b4e 50%,#0a0a0f 100%)',live:true},
+  {id:'live2',name:'Живой градиент 2',bg:'linear-gradient(45deg,#0a0a0f 0%,#3d1e6d 50%,#0a0a0f 100%)',live:true},
+  {id:'live3',name:'Живые частицы',bg:'radial-gradient(ellipse at center,#3d1e6d 0%,#0a0a0f 70%)',live:true},
+  {id:'live4',name:'Живая аврора',bg:'linear-gradient(180deg,#0a0a0f 0%,#1a0b3e 30%,#2d1b6e 50%,#1a0b3e 70%,#0a0a0f 100%)',live:true},
+];
+
+const FONTS=[
+  {id:'system',name:'Системный',family:'system-ui,-apple-system,Arial,sans-serif'},
+  {id:'mono',name:'Моно',family:'"Courier New",monospace'},
+  {id:'rounded',name:'Закруглённый',family:'"Comic Sans MS","Segoe UI",sans-serif'},
+  {id:'serif',name:'С засечками',family:'Georgia,"Times New Roman",serif'},
+  {id:'hand',name:'Рукописный',family:'"Comic Sans MS","Brush Script MT",cursive'},
 ];
 
 const CATALOG=[
@@ -520,6 +566,7 @@ const videoCache={};
 let currentVideo=null,currentStreams=[],currentStreamUrl='',currentChannel='',authMode='register';
 let currentVideoEl=null,currentAudioEl=null,syncTimer=null,cachedVisitorData=null;
 let snowCanvas=null,snowFlakes=null,snowRaf=null;
+let liveWallpaperTimer=null;
 
 function thumbUrl(id){return `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;}
 function px(url){return PROXY+encodeURIComponent(url);}
@@ -653,16 +700,13 @@ function syncUserUI(){
   document.getElementById('statSaved').innerText=JSON.parse(localStorage.getItem('tuktup_saved')||'[]').length;
   document.getElementById('statHistory').innerText=JSON.parse(localStorage.getItem('tuktup_history')||'[]').length;
   document.getElementById('statSubs').innerText=JSON.parse(localStorage.getItem('tuktup_subs')||'[]').length;
-  // XP
   const xp=computeXP();
   const level=Math.floor(xp/100)+1;
   const into=xp%100;
   document.getElementById('xpFill').style.width=into+'%';
   document.getElementById('xpLevel').innerText='Ур. '+level;
   document.getElementById('xpCount').innerText=into+'/100 XP';
-  // Info
   document.getElementById('infoCreated').innerText=u.created?new Date(u.created).toLocaleDateString('ru'):'—';
-  // Achievements
   renderAchievements();
 }
 
@@ -735,25 +779,41 @@ function resetAvatar(){
   u.avatar='';localStorage.setItem('tuktup_user',JSON.stringify(u));syncUserUI();toast('↺ Аватар сброшен');
 }
 
-// ============ THEME / WALLPAPER / SNOW ============
+// ============ THEME / WALLPAPER / SNOW / FONTS ============
 function applyTheme(){
   const accent=localStorage.getItem('tuktup_accent')||'#a855f7';
   document.documentElement.style.setProperty('--accent',accent);
-  // derived glow
   const m=accent.match(/^#([0-9a-f]{6})$/i);
   if(m){
     const r=parseInt(m[1].substr(0,2),16),g=parseInt(m[1].substr(2,2),16),b=parseInt(m[1].substr(4,2),16);
     document.documentElement.style.setProperty('--accent-glow',`rgba(${r},${g},${b},.5)`);
     document.documentElement.style.setProperty('--accent-2',`rgb(${Math.max(0,r-30)},${Math.max(0,g-30)},${Math.max(0,b-30)})`);
   }
-  document.getElementById('colorRow').innerHTML=COLORS.map(c=>
+  // Палитра 132 цвета
+  document.getElementById('colorRow').innerHTML=UNIQ_COLORS.map(c=>
     `<div class="color-dot ${c===accent?'active':''}" style="background:${c}" onclick="setAccent('${c}')"></div>`
   ).join('');
+  // Шрифты
+  const fontId=localStorage.getItem('tuktup_font')||'system';
+  document.getElementById('fontRow').innerHTML=FONTS.map(f=>
+    `<div class="font-btn ${f.id===fontId?'active':''}" style="font-family:${f.family}" onclick="setFont('${f.id}')">${f.name}</div>`
+  ).join('');
+  applyFont();
 }
 function setAccent(color){
   localStorage.setItem('tuktup_accent',color);applyTheme();
-  // also update wallpaper accent gradient
   applyWallpaper();
+}
+function setFont(id){
+  localStorage.setItem('tuktup_font',id);
+  applyFont();
+  applyTheme(); // обновить active
+  toast('🔤 Шрифт изменён');
+}
+function applyFont(){
+  const id=localStorage.getItem('tuktup_font')||'system';
+  const f=FONTS.find(x=>x.id===id)||FONTS[0];
+  document.documentElement.style.setProperty('--font-family',f.family);
 }
 function applyWallpaper(){
   const id=localStorage.getItem('tuktup_wallpaper')||'black';
@@ -766,6 +826,15 @@ function applyWallpaper(){
   document.getElementById('wallpaperRow').innerHTML=WALLPAPERS.map(w=>
     `<div class="wallpaper-dot ${w.id===id?'active':''}" style="background:${w.bg.includes('gradient')?w.bg:w.bg}" title="${w.name}" onclick="setWallpaper('${w.id}')"></div>`
   ).join('');
+  // Живые обои — анимация
+  if(liveWallpaperTimer){clearInterval(liveWallpaperTimer);liveWallpaperTimer=null;}
+  if(wp.live){
+    let angle=0;
+    liveWallpaperTimer=setInterval(()=>{
+      angle=(angle+1)%360;
+      document.body.style.background=`linear-gradient(${angle}deg,#1a0b2e 0%,#2d1b4e 50%,#0a0a0f 100%)`;
+    },50);
+  }
 }
 function setWallpaper(id){
   localStorage.setItem('tuktup_wallpaper',id);
@@ -908,7 +977,6 @@ function showScreen(name){
   });
   const active=document.getElementById(name+'Screen');
   if(active){
-    // force reflow for animation restart
     void active.offsetWidth;
     active.classList.add('active');
   }
@@ -1023,7 +1091,7 @@ async function doSearch(){
   renderVideoCards(real.length?real:(local.length?local:CATALOG),'homeGrid');
 }
 
-// ============ STREAMS (FIXED) ============
+// ============ STREAMS (ПОЛНОСТЬЮ ПЕРЕПИСАНО) ============
 async function tryCobalt(videoId){
   for(const base of COBALT){
     try{
@@ -1051,13 +1119,13 @@ async function tryCobalt(videoId){
 async function tryInnerTube(videoId){
   const visitorData=await getVisitorData();
   const out=[];
+  // ANDROID_VR и IOS возвращают прямые ссылки без шифрования[reference:3]
   const clients=[
-    {clientName:'ANDROID',clientVersion:'20.10.38',androidSdkVersion:30,osName:'Android',osVersion:'11'},
-    {clientName:'IOS',clientVersion:'19.45.4',deviceMake:'Apple',deviceModel:'iPhone16,2',osName:'iOS',osVersion:'18.1.0.22B83'},
     {clientName:'ANDROID_VR',clientVersion:'1.60.19',deviceMake:'Oculus',deviceModel:'Quest 3',androidSdkVersion:32,osName:'Android',osVersion:'12'},
+    {clientName:'IOS',clientVersion:'19.45.4',deviceMake:'Apple',deviceModel:'iPhone16,2',osName:'iOS',osVersion:'18.1.0.22B83'},
+    {clientName:'ANDROID',clientVersion:'20.10.38',androidSdkVersion:30,osName:'Android',osVersion:'11'},
     {clientName:'TVHTML5_SIMPLY_EMBEDDED_PLAYER',clientVersion:'2.0'},
     {clientName:'WEB_EMBEDDED_PLAYER',clientVersion:'1.20241201.00.00'},
-    {clientName:'MEDIA_CONNECT_FRONTEND',clientVersion:'0.1'}
   ];
   for(const c of clients){
     const data=await workerFetch('https://www.youtube.com/youtubei/v1/player?prettyPrint=false',{
@@ -1110,7 +1178,6 @@ async function tryInvidious(videoId){
 }
 
 async function getStreams(videoId){
-  // Parallel race: first non-empty wins, but collect all for fallback order
   const [cobalt,innerTube,piped,inv]=await Promise.all([
     tryCobalt(videoId).catch(()=>[]),
     tryInnerTube(videoId).catch(()=>[]),
@@ -1118,9 +1185,7 @@ async function getStreams(videoId){
     tryInvidious(videoId).catch(()=>[]),
   ]);
   const all=[...cobalt,...innerTube,...piped,...inv];
-  // priority sort
   all.sort((a,b)=>(b.priority||0)-(a.priority||0));
-  // wrap in proxy + dedupe
   const seen=new Set();
   const out=[];
   for(const c of all){
@@ -1189,17 +1254,10 @@ async function playVideo(id){
 
   addToHistory(info);updateSaveBtn();updateLikeUI();updatePillSubState();
 
-  // показываем прогресс
-  let streamPromise=getStreams(id);
-  let slowTimer=setTimeout(()=>{
-    if(holder.textContent.includes('Ищем поток'))holder.innerHTML='<div class="loading" style="color:#fff">Ещё ищем... (Cobalt / InnerTube / Piped / Invidious)</div>';
-  },4000);
-
-  const streams=await streamPromise;
-  clearTimeout(slowTimer);
+  const streams=await getStreams(id);
   currentStreams=streams;
   if(!streams.length){
-    holder.innerHTML='<div style="padding:20px;text-align:center;color:#fff"><div style="font-weight:bold;margin-bottom:8px">Поток не найден</div><div style="font-size:12px;color:#8a8a9a;margin-bottom:12px">Возможно, воркер не отвечает или YouTube блокирует IP.</div><button class="btn accent" onclick="playVideo(\''+id+'\')">🔄 Повторить</button> <button class="btn" onclick="playIframe(\''+id+'\')">▶ Резервный плеер</button></div>';
+    holder.innerHTML='<div style="padding:20px;text-align:center;color:#fff"><div style="font-weight:bold;margin-bottom:8px">Поток не найден</div><div style="font-size:12px;color:#8a8a9a;margin-bottom:12px">Попробуй ещё раз или открой резервный плеер.</div><button class="btn accent" onclick="playVideo(\''+id+'\')">🔄 Повторить</button> <button class="btn" onclick="playIframe(\''+id+'\')">▶ Резервный плеер</button></div>';
     return;
   }
 
@@ -1420,7 +1478,7 @@ function removeHistory(id){
 function clearHistory(){localStorage.removeItem('tuktup_history');renderHistory();syncUserUI();}
 function clearAllData(){
   if(!confirm('Удалить всё: сохранённые, историю, подписки, настройки?'))return;
-  ['tuktup_saved','tuktup_history','tuktup_subs','tuktup_likes','tuktup_bells','tuktup_accent','tuktup_wallpaper','tuktup_snow','tuktup_react','tuktup_autosound'].forEach(k=>localStorage.removeItem(k));
+  ['tuktup_saved','tuktup_history','tuktup_subs','tuktup_likes','tuktup_bells','tuktup_accent','tuktup_wallpaper','tuktup_snow','tuktup_react','tuktup_autosound','tuktup_font'].forEach(k=>localStorage.removeItem(k));
   toast('🗑️ Данные очищены');
   applyTheme();applyWallpaper();stopSnow();syncUserUI();
 }
@@ -1543,7 +1601,7 @@ async function diagnoseWorker(){
   showSplash();
   applyTheme();
   applyWallpaper();
-  // restore toggles
+  applyFont();
   document.getElementById('reactToggle').classList.toggle('on',isReactEnabled());
   document.getElementById('autoSoundToggle').classList.toggle('on',isAutoSoundEnabled());
   document.getElementById('snowToggle').classList.toggle('on',isSnowEnabled());
