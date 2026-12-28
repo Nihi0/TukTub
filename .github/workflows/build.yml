@@ -84,11 +84,9 @@ jobs:
                       moveTaskToBack(true);
                   }
                   loadUrl(launchUrl);
-                  // ИСПРАВЛЕНО: правильный способ получить WebView в Cordova 15
-                  WebView webView = (WebView) appView.getEngine().getView()
-          WebView webView = (WebView) appView.getEngine().getView();
-webView.getSettings().setMediaPlaybackRequiresUserGesture(false);
-webView.addJavascriptInterface(new DownloadBridge(this), "AndroidDownloader");
+                  WebView webView = (WebView) appView.getEngine().getView();
+                  webView.getSettings().setMediaPlaybackRequiresUserGesture(false);
+                  webView.addJavascriptInterface(new DownloadBridge(this), "AndroidDownloader");
               }
 
               public static class DownloadBridge {
