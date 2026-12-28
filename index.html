@@ -6,9 +6,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0a0a0f">
-<title>TukTub 2.3 Fixed</title>
+<title>TukTub 2.3</title>
 <style>
-/* === ИСХОДНЫЕ СТИЛИ (ВЕРНУЛ ВСЁ КАК БЫЛО) === */
 :root{
   --accent:#a855f7;--accent-2:#7c3aed;--accent-glow:rgba(168,85,247,.5);
   --bg:#0a0a0f;--surface:#14141c;--surface-2:#1c1c26;--surface-3:#252530;
@@ -368,7 +367,7 @@ header{display:flex;justify-content:space-between;align-items:center;padding:14p
   <div class="setting-box">
     <h3>ℹ️ Информация</h3>
     <div class="info-row"><span>Создан</span><span id="infoCreated">—</span></div>
-    <div class="info-row"><span>Версия</span><span>TukTub 2.3 Fixed</span></div>
+    <div class="info-row"><span>Версия</span><span>TukTub 2.3</span></div>
     <div class="info-row"><span>Прокси</span><span id="infoProxy">—</span></div>
     <button class="btn" style="width:100%;margin-top:10px" onclick="diagnoseWorker()">🔍 Проверить воркер</button>
     <button class="btn" style="width:100%;margin-top:8px;color:#ff6b6b" onclick="clearAllData()">🗑️ Очистить все данные</button>
@@ -442,16 +441,6 @@ header{display:flex;justify-content:space-between;align-items:center;padding:14p
 
 <script>
 const PROXY='https://nihi0.gleb04973.workers.dev/?url=';
-
-// === ИСПРАВЛЕНИЕ EMBED (FIX ERROR 153) ===
-// Добавлен origin и widget_referrer для обхода блокировки YouTube
-const EMBED_PROVIDERS=[
-  {name:'YouTube',url:id=>`https://www.youtube.com/embed/${id}?autoplay=1&playsinline=1&rel=0&modestbranding=1&controls=1&origin=${window.location.origin}&widget_referrer=${window.location.href}`},
-  {name:'No-Cookie',url:id=>`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&rel=0&modestbranding=1&controls=1&origin=${window.location.origin}`},
-  {name:'Piped',url:id=>`https://piped.video/embed/${id}?autoplay=1`},
-  {name:'Invidious',url:id=>`https://yewtu.be/embed/${id}?autoplay=1`},
-  {name:'Nadeko',url:id=>`https://inv.nadeko.net/embed/${id}?autoplay=1`}
-];
 
 const UNIQ_COLORS=['#ff0000','#ff1a1a','#ff3333','#ff4d4d','#ff6666','#ff8080','#ff9999','#ffb3b3','#ffcccc','#ffe6e6','#ff2a55','#ff2a6d','#ff4081','#f50057','#c51162','#d50000','#e91e63','#ec407a','#f06292','#f48fb1','#ff6d00','#ff6b35','#ff9100','#ffab00','#ffc400','#ffd600','#ffea00','#fff176','#ffee58','#fbc02d','#ff3d00','#ff5722','#ff7043','#ff8a65','#ffab91','#ffccbc','#bf360c','#d84315','#e64a19','#f4511e','#00e676','#00c853','#69f0ae','#b9f6ca','#1de9b6','#00bfa5','#009688','#00897b','#00796b','#00c6ff','#00b0ff','#0091ea','#03a9f4','#29b6f6','#4fc3f7','#81d4fa','#b3e5fc','#0288d1','#0277bd','#a855f7','#7c3aed','#9c27b0','#ab47bc','#ce93d8','#e1bee7','#aa00ff','#d500f9','#8e24aa','#6a1b9a','#3f51b5','#3949ab','#5c6bc0','#7986cb','#9fa8da','#c5cae9','#304ffe','#536dfe','#1a237e','#283593','#ff80ab','#c2185b','#ffa502','#eccc68','#7bed9f','#70a1ff','#5352ed','#a4b0be','#747d8c','#57606f','#2f3542','#ff4757','#ff6348','#ffdd59','#2ed573','#1e90ff','#3742fa','#00bcd4','#4caf50','#8bc34a','#cddc39','#ffeb3b','#ffc107','#ff9800','#795548','#9e9e9e','#607d8b','#000000','#1a1a1a','#333333','#4d4d4d','#666666','#808080','#999999','#b3b3b3','#cccccc','#e6e6e6','#ffffff','#f5f5f5','#eceff1','#cfd8dc','#b0bec5','#90a4ae','#78909c','#546e7a','#455a64','#37474f','#263238','#ff8a80','#ff5252','#ff1744','#ffd180','#ffab40','#ff6e40','#f4ff81','#eeff41','#c6ff00','#aeea00','#ccff90','#b2ff59','#76ff03','#64dd17','#80d8ff','#40c4ff'];
 
@@ -554,6 +543,14 @@ const PIPED=['https://pipedapi.kavin.rocks','https://pipedapi.adminforge.de','ht
 const INV=['https://invidious.f5.si','https://inv.nadeko.net','https://yewtu.be','https://invidious.nerdvpn.de'];
 const COBALT=['https://api.cobalt.tools/','https://cobalt-api.kwiatekmiki.com/','https://co.eepy.today/','https://cobalt-backend.canine.tools/'];
 
+const EMBED_PROVIDERS=[
+  {name:'YouTube',url:id=>`https://www.youtube.com/embed/${id}?autoplay=1&playsinline=1&rel=0&modestbranding=1&controls=1`},
+  {name:'No-Cookie',url:id=>`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&rel=0&modestbranding=1&controls=1`},
+  {name:'Piped',url:id=>`https://piped.video/embed/${id}?autoplay=1`},
+  {name:'Invidious',url:id=>`https://yewtu.be/embed/${id}?autoplay=1`},
+  {name:'Nadeko',url:id=>`https://inv.nadeko.net/embed/${id}?autoplay=1`}
+];
+
 const videoCache={};
 let currentVideo=null,currentStreams=[],currentStreamUrl='',currentChannel='',authMode='register';
 let currentVideoEl=null,currentAudioEl=null,syncTimer=null,cachedVisitorData=null;
@@ -597,25 +594,21 @@ function migrateGlobalData(username){
   });
 }
 
-// === ИСПРАВЛЕНИЕ ПАРОЛЕЙ (CRYPTO API) ===
+// ===== PASSWORD =====
 async function sha256(str){
-  // Используем нативный браузерный crypto.subtle вместо самопального хеша
-  if(window.crypto && crypto.subtle && crypto.subtle.digest){
-    const enc = new TextEncoder().encode(str);
-    const buf = await crypto.subtle.digest('SHA-256', enc);
-    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+  if(window.crypto&&crypto.subtle&&crypto.subtle.digest){
+    const enc=new TextEncoder().encode(str);
+    const buf=await crypto.subtle.digest('SHA-256',enc);
+    return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
   }
-  // Fallback для старых браузеров (редкость, но пусть будет)
-  let h = 0; for(let i=0;i<str.length;i++){h=((h<<5)-h)+str.charCodeAt(i);h|=0;}
+  let h=0;for(let i=0;i<str.length;i++){h=((h<<5)-h)+str.charCodeAt(i);h|=0;}
   return Math.abs(h).toString(16);
 }
-
 async function makePass(pass){
   const salt=Math.random().toString(36).slice(2)+Date.now().toString(36);
   const h=await sha256(pass+'|'+salt);
   return `sha256:${salt}:${h}`;
 }
-
 async function checkPass(pass,stored){
   if(!stored)return false;
   if(stored.startsWith('sha256:')){
@@ -1277,7 +1270,6 @@ function playEmbed(id,idx){
   document.getElementById('embedBar').classList.add('show');
   updateEmbedButtons();
   const holder=document.getElementById('playerHolder');
-  // FIX: используем обновленный EMBED_PROVIDERS с origin
   holder.innerHTML=`<iframe src="${EMBED_PROVIDERS[idx].url(id)}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="no-referrer"></iframe>`;
   addToHistory(info);updateSaveBtn();updateLikeUI();updatePillSubState();
   loadComments();loadRelated(info);
@@ -1682,4 +1674,94 @@ async function showLocalVideos(){
     const list=req.result;const grid=document.getElementById('homeGrid');
     if(!list.length){grid.innerHTML='<div class="loading">Локальных видео нет</div>';return;}
     grid.innerHTML=list.map(v=>{
-      const url
+      const url=URL.createObjectURL(v.blob);
+      return `<div class="card" style="position:relative"><div class="thumb-wrap" onclick="playLocal('${url}')"><div class="loading">▶</div></div><div class="info"><div class="title">${v.name}</div></div><button class="delete-btn" style="position:absolute;top:6px;right:6px;background:rgba(0,0,0,.6);border-radius:50%;width:28px;height:28px;font-size:14px" onclick="event.stopPropagation();deleteLocalVideo('${v.id}')">✕</button></div>`;
+    }).join('');
+  };
+}
+function playLocal(url){
+  clearMedia();
+  embedMode=false;currentEmbedId=null;
+  document.getElementById('embedBar').classList.remove('show');
+  document.getElementById('playerScreen').style.display='block';
+  const holder=document.getElementById('playerHolder');
+  holder.innerHTML=`<video controls autoplay playsinline src="${url}"></video>`;
+  currentVideoEl=holder.querySelector('video');
+  currentVideoEl.muted=false;currentVideoEl.volume=1;
+  currentVideoEl.addEventListener('ended',()=>URL.revokeObjectURL(url));
+  document.getElementById('playerTitle').innerText='Локальное видео';
+  document.getElementById('qualitySelect').style.display='none';
+  document.getElementById('downloadBtn').style.display='none';
+  document.getElementById('muteBtn').innerText='🔊 Звук вкл';
+  const me=getUser();
+  currentVideo={id:'local',title:'Локальное видео',uploader:(me&&me.displayName)||'Я'};
+  document.getElementById('pillUploader').innerText=currentVideo.uploader;
+  document.getElementById('pillAvatar').innerText=(currentVideo.uploader||'A')[0].toUpperCase();
+  currentStreamUrl=url;
+  loadComments();
+  document.getElementById('relatedList').innerHTML='<div class="loading">Для локальных видео нет рекомендаций</div>';
+}
+
+// ===== WORKER DIAG =====
+async function diagnoseWorker(){
+  toast('🔍 Проверяю воркер...');
+  const start=Date.now();
+  try{
+    const res=await fetch(PROXY+encodeURIComponent('https://www.youtube.com/robots.txt'),{signal:AbortSignal.timeout(6000)});
+    if(!res.ok){toast('❌ Воркер вернул '+res.status);return;}
+    const text=await res.text();
+    const ms=Date.now()-start;
+    if(text.includes('User-agent'))toast('✅ Воркер жив ('+ms+'ms)');
+    else toast('⚠️ Воркер отвечает, но контент странный');
+  }catch(e){toast('❌ Воркер не отвечает: '+e.message);}
+}
+
+// ===== PREVENT COPY =====
+document.addEventListener('contextmenu',e=>{
+  const el=e.target;
+  if(el&&(el.tagName==='INPUT'||el.tagName==='TEXTAREA'))return;
+  e.preventDefault();
+});
+document.addEventListener('copy',e=>{
+  const el=document.activeElement;
+  if(!el||!['INPUT','TEXTAREA'].includes(el.tagName))e.preventDefault();
+});
+document.addEventListener('cut',e=>{
+  const el=document.activeElement;
+  if(!el||!['INPUT','TEXTAREA'].includes(el.tagName))e.preventDefault();
+});
+
+// ===== PREVENT SWIPE-BACK =====
+(function trapBack(){
+  try{
+    history.pushState({tuktup:1},'',location.href);
+    window.addEventListener('popstate',()=>{history.pushState({tuktup:1},'',location.href);});
+  }catch(e){}
+})();
+
+// ===== INIT =====
+(function init(){
+  migrateOldProfile();
+  showSplash();
+  applyTheme();
+  applyWallpaper();
+  applyFont();
+  document.getElementById('reactToggle').classList.toggle('on',isReactEnabled());
+  document.getElementById('autoSoundToggle').classList.toggle('on',isAutoSoundEnabled());
+  document.getElementById('snowToggle').classList.toggle('on',isSnowEnabled());
+  if(isSnowEnabled())setTimeout(initSnow,500);
+  document.getElementById('infoProxy').innerText=PROXY.replace(/^https?:\/\//,'').split('/')[0];
+
+  setTimeout(()=>{
+    const user=getUser();
+    if(user){
+      document.getElementById('authScreen').style.display='none';
+      syncUserUI();showScreen('home');loadHomeFeed();
+    }else{
+      document.getElementById('authScreen').style.display='flex';
+    }
+  },1800);
+})();
+</script>
+</body>
+</html>
