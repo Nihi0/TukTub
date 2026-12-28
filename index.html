@@ -1670,4 +1670,16 @@ async function deleteLocalVideo(id){
   tx.objectStore('videos').delete(id);
   tx.oncomplete=()=>{
     toast('🗑️ Видео удалено');
-    if(document.getElementById('channelScreen').style.disp
+    if(document.getElementById('channelScreen').style.display==='block')renderOwnChannelVideos();
+    else showLocalVideos();
+  };
+}
+async function showLocalVideos(){
+  showScreen('home');
+  const db=await openDB();
+  const req=db.transaction('videos','readonly').objectStore('videos').getAll();
+  req.onsuccess=()=>{
+    const list=req.result;const grid=document.getElementById('homeGrid');
+    if(!list.length){grid.innerHTML='<div class="loading">Локальных видео нет</div>';return;}
+    grid.innerHTML=list.map(v=>{
+      const url
