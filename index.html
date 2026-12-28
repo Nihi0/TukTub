@@ -230,40 +230,70 @@ const CATALOG=[
   {id:'dQw4w9WgXcQ',title:'Короткое видео #2',uploader:'Shorts',category:'shorts'},
   {id:'9bZkp7q19f0',title:'Короткое видео #3',uploader:'Shorts',category:'shorts'}
 ];
-const PROXIES=['https://invidious.f5.si','https://inv.nadeko.net','https://yewtu.be','https://invidious.nerdvpn.de'];
-const COBALT_INSTANCES=['https://cobaltapi.cjs.nz','https://api.cobalt.liubquanti.click','https://rue-cobalt.xenon.zone','https://cobalt.cloudwaddie.com'];
-const PIPED_INSTANCES=['https://api.piped.private.coffee','https://pipedapi.kavin.rocks','https://pipedapi.adminforge.de','https://piped-api.garudalinux.org'];
+
+const PIPED=['https://pipedapi.kavin.rocks','https://pipedapi.adminforge.de','https://pipedapi.leptons.xyz','https://api.piped.private.coffee','https://piped-api.garudalinux.org','https://pipedapi.nosebs.ru','https://pipedapi.drgns.space','https://pipedapi.ducks.party'];
+const INV=['https://invidious.f5.si','https://inv.nadeko.net','https://yewtu.be','https://invidious.nerdvpn.de','https://iv.melmac.space','https://inv.tux.pizza'];
+const COBALT=['https://cobaltapi.cjs.nz','https://api.cobalt.liubquanti.click','https://rue-cobalt.xenon.zone','https://cobalt.cloudwaddie.com','https://cobalt-backend.canine.tools','https://cobalt.255x.ru'];
 
 const videoCache={};
 let currentVideo=null,currentStreams=[],currentStreamUrl='',currentChannel='',authMode='register';
-let currentVideoEl=null,currentAudioEl=null,syncTimer=null,cachedVisitorData=null;
+let currentVideoEl=null,cachedVisitorData=null;
 
 function thumbUrl(id){return `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;}
 
-function nativePost(url, obj){
+function nativePost(url,obj){
   if(window.AndroidDownloader && window.AndroidDownloader.postJson){
     try{
-      const raw = window.AndroidDownloader.postJson(url, JSON.stringify(obj));
-      if(!raw) return null;
-      const data = JSON.parse(raw);
-      if(data && data.error) return null;
+      const raw=window.AndroidDownloader.postJson(url,JSON.stringify(obj));
+      if(!raw)return null;
+      const data=JSON.parse(raw);
+      if(data && data.error)return null;
       return data;
-    }catch(e){ return null; }
+    }catch(e){return null;}
   }
   return null;
 }
 
 function getVisitorData(){
-  if(cachedVisitorData) return cachedVisitorData;
+  if(cachedVisitorData)return cachedVisitorData;
   try{
-    const res = nativePost('https://www.youtube.com/youtubei/v1/visitor_id?prettyPrint=false', {
-      context:{ client:{ clientName:'ANDROID', clientVersion:'19.44.38', androidSdkVersion:30, osName:'Android', osVersion:'11', hl:'ru', gl:'RU' } }
+    const r=nativePost('https://www.youtube.com/youtubei/v1/visitor_id?prettyPrint=false',{
+      context:{client:{clientName:'ANDROID',clientVersion:'19.44.38',androidSdkVersion:30,osName:'Android',osVersion:'11',hl:'ru',gl:'RU'}}
     });
-    if(res && res.responseContext && res.responseContext.visitorData){
-      cachedVisitorData = res.responseContext.visitorData;
+    if(r && r.responseContext && r.responseContext.visitorData){
+      cachedVisitorData=r.responseContext.visitorData;
       return cachedVisitorData;
     }
   }catch(e){}
+  return null;
+}
+
+function fetchTimeout(url,opts={},ms=3000){
+  return new Promise((resolve,reject)=>{
+    const ctrl=new AbortController();
+    const t=setTimeout(()=>{ctrl.abort();reject(new Error('timeout'));},ms);
+    fetch(url,{...opts,signal:ctrl.signal}).then(r=>{clearTimeout(t);resolve(r);}).catch(e=>{clearTimeout(t);reject(e);});
+  });
+}
+
+async function getJson(url,opts={},ms=3000){
+  if(opts.method==='POST'){
+    try{
+      const bodyObj=opts.body?JSON.parse(opts.body):{};
+      const n=nativePost(url,bodyObj);
+      if(n)return n;
+    }catch(e){}
+  }
+  try{
+    const r=await fetchTimeout(url,opts,ms);
+    if(r.ok)return await r.json();
+  }catch(e){}
+  if(!opts.method || opts.method==='GET'){
+    try{
+      const r=await fetchTimeout('https://api.allorigins.win/raw?url='+encodeURIComponent(url),{},ms+800);
+      if(r.ok)return await r.json();
+    }catch(e){}
+  }
   return null;
 }
 
@@ -291,14 +321,14 @@ function normalizeVideo(v){const id=v.videoId||v.id;if(!id)return null;const inf
 
 function renderVideoCards(videos,containerId){const box=document.getElementById(containerId);if(!videos||!videos.length){box.innerHTML='<div class="loading">Ничего не найдено</div>';return;}box.innerHTML=videos.map(v=>{const info=normalizeVideo(v);if(!info)return '';return `<div class="card"><div class="thumb-wrap" onclick="playVideo('${info.id}')"><img class="thumb" src="${info.thumbnail}" onerror="this.remove()"></div><div class="info"><div class="title" onclick="playVideo('${info.id}')">${info.title}</div><div class="sub"><span class="uploader-link" onclick="openChannelByVideo('${info.id}')">${info.uploader}</span></div></div></div>`;}).join('');}
 
-// ===== ПОИСК И ЛЕНТА =====
+// ===== ПОИСК И ЛЕНТА (НЕСКОЛЬКО ИСТОЧНИКОВ ПАРАЛЛЕЛЬНО) =====
 function parseSearchResponse(json){
   const out=[];
   const contents=json.contents?.twoColumnSearchResultsRenderer?.primaryContents?.sectionListRenderer?.contents||[];
   contents.forEach(sec=>{
     (sec.itemSectionRenderer?.contents||[]).forEach(item=>{
       const v=item.videoRenderer;
-      if(v&&v.videoId) out.push({
+      if(v&&v.videoId)out.push({
         id:v.videoId,
         title:v.title?.runs?.[0]?.text||'Видео',
         uploader:v.ownerText?.runs?.[0]?.text||'TukTub',
@@ -311,17 +341,57 @@ function parseSearchResponse(json){
 
 async function loadRealFeed(query){
   const visitorData=getVisitorData();
-  const payload={
-    context:{client:{clientName:'ANDROID',clientVersion:'19.44.38',androidSdkVersion:30,osName:'Android',osVersion:'11',hl:'ru',gl:'RU',...(visitorData?{visitorData}:{})}},
-    query:query||'популярное 2026',
-    params:'EgIQAQ%3D%3D'
-  };
-  const data=nativePost('https://www.youtube.com/youtubei/v1/search?prettyPrint=false',payload);
-  if(data){
-    const list=parseSearchResponse(data);
-    if(list.length) return list;
-  }
-  return [];
+  const tasks=[];
+
+  // 1. InnerTube search
+  tasks.push((async()=>{
+    const payload={
+      context:{client:{clientName:'ANDROID',clientVersion:'19.44.38',androidSdkVersion:30,osName:'Android',osVersion:'11',hl:'ru',gl:'RU',...(visitorData?{visitorData}:{})}},
+      query:query||'популярное 2026',
+      params:'EgIQAQ%3D%3D'
+    };
+    const data=nativePost('https://www.youtube.com/youtubei/v1/search?prettyPrint=false',payload);
+    if(data)return parseSearchResponse(data);
+    return [];
+  })());
+
+  // 2. Piped search/trending
+  PIPED.slice(0,4).forEach(base=>{
+    tasks.push((async()=>{
+      const q=query||'музыка';
+      const d=await getJson(base+'/search?q='+encodeURIComponent(q)+'&filter=videos',{},2500);
+      if(!d)return [];
+      const items=Array.isArray(d)?d:(d.items||[]);
+      return items.map(v=>({
+        id:v.url?(v.url.includes('v=')?v.url.split('v=')[1]:v.url.split('/').pop()):v.videoId,
+        title:v.title||'Видео',
+        uploader:v.uploaderName||'TukTub',
+        thumbnail:v.thumbnail||thumbUrl(v.videoId)
+      })).filter(v=>v.id);
+    })());
+  });
+
+  // 3. Invidious search
+  INV.slice(0,3).forEach(base=>{
+    tasks.push((async()=>{
+      const q=query||'музыка';
+      const d=await getJson(base+'/api/v1/search?q='+encodeURIComponent(q)+'&type=video',{},2500);
+      if(!Array.isArray(d))return [];
+      return d.map(v=>({
+        id:v.videoId,
+        title:v.title||'Видео',
+        uploader:v.author||'TukTub',
+        thumbnail:(v.videoThumbnails&&v.videoThumbnails[0]&&v.videoThumbnails[0].url)||thumbUrl(v.videoId)
+      })).filter(v=>v.id);
+    })());
+  });
+
+  const results=await Promise.allSettled(tasks);
+  let all=[];
+  results.forEach(r=>{if(r.status==='fulfilled'&&Array.isArray(r.value))all=all.concat(r.value);});
+
+  const seen=new Set();
+  return all.filter(v=>{if(!v.id||seen.has(v.id))return false;seen.add(v.id);return true;});
 }
 
 async function loadHomeFeed(){
@@ -332,7 +402,7 @@ async function loadHomeFeed(){
 
 function filterCatalog(cat,chipEl){
   if(chipEl)document.querySelectorAll('#chips .chip').forEach(c=>c.classList.remove('active')),chipEl.classList.add('active');
-  if(cat==='all'){ loadHomeFeed(); return; }
+  if(cat==='all'){loadHomeFeed();return;}
   const list=CATALOG.filter(v=>v.category===cat);
   renderVideoCards(list,'homeGrid');
 }
@@ -349,155 +419,114 @@ async function doSearch(){
   renderVideoCards(real.length?real:(local.length?local:CATALOG),'homeGrid');
 }
 
-// ===== ПОТОКИ: СНАЧАЛА MUXED 720/360 СО ЗВУКОМ, ПОТОМ DASH <=720 =====
-function fetchTimeout(url,opts={},ms=5000){
-  return new Promise((resolve,reject)=>{
-    const ctrl=new AbortController();
-    const t=setTimeout(()=>{ctrl.abort();reject(new Error('timeout'));},ms);
-    fetch(url,{...opts,signal:ctrl.signal}).then(r=>{clearTimeout(t);resolve(r);}).catch(e=>{clearTimeout(t);reject(e);});
-  });
-}
-
+// ===== ТОЛЬКО MUXED MP4 СО ЗВУКОМ (БЕЗ DASH/4K) =====
 async function getStreams(videoId){
-  const options=[];
+  const candidates=[];
   const visitorData=getVisitorData();
 
+  const addCandidate=(url,quality,priority)=>{
+    if(!url||!url.startsWith('http'))return;
+    candidates.push({url,quality,priority});
+  };
+
+  const tasks=[];
+
+  // 1. Cobalt (склеенный поток 720p со звуком)
+  COBALT.forEach(api=>{
+    tasks.push((async()=>{
+      const body={url:'https://www.youtube.com/watch?v='+videoId,videoQuality:'720'};
+      const d=await getJson(api,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(body)},3500);
+      if(d){
+        if(d.url)addCandidate(d.url,'720p (Cobalt, со звуком)',1);
+        if(d.picker&&d.picker[0]&&d.picker[0].url)addCandidate(d.picker[0].url,'720p (Cobalt, со звуком)',1);
+      }
+    })());
+  });
+
+  // 2. Piped (videoStreams videoOnly=false — готовый mp4 со звуком)
+  PIPED.forEach(base=>{
+    tasks.push((async()=>{
+      const d=await getJson(base+'/streams/'+videoId,{},3000);
+      if(d&&d.videoStreams){
+        d.videoStreams.filter(s=>s.url&&s.mimeType&&s.mimeType.includes('mp4')&&!s.videoOnly).forEach(s=>{
+          const q=s.quality||'360p';
+          const h=parseInt(q)||360;
+          if(h<=720)addCandidate(s.url,q+' (Piped, со звуком)',2);
+        });
+      }
+    })());
+  });
+
+  // 3. Invidious local=true (itag 18/22 — со звуком)
+  INV.forEach(base=>{
+    tasks.push((async()=>{
+      const d=await getJson(base+'/api/v1/videos/'+videoId+'?local=true',{},3000);
+      if(d&&d.formatStreams){
+        d.formatStreams.forEach(s=>{
+          if(s.url&&s.container==='mp4')addCandidate(s.url,(s.qualityLabel||'360p')+' (прокси, со звуком)',3);
+        });
+      }
+    })());
+  });
+
+  // 4. InnerTube (только formatStreams muxed)
   const clients=[
     {clientName:'ANDROID',clientVersion:'19.44.38',androidSdkVersion:30,osName:'Android',osVersion:'11'},
     {clientName:'IOS',clientVersion:'19.45.4',deviceMake:'Apple',deviceModel:'iPhone16,2',osName:'iOS',osVersion:'18.1.0.22B83'},
-    {clientName:'ANDROID_VR',clientVersion:'1.60.19',deviceMake:'Oculus',deviceModel:'Quest 3',androidSdkVersion:32,osName:'Android',osVersion:'12'},
     {clientName:'TVHTML5_SIMPLY_EMBEDDED_PLAYER',clientVersion:'2.0'},
     {clientName:'WEB_EMBEDDED_PLAYER',clientVersion:'1.20241201.00.00'}
   ];
 
-  const dashFallback=[];
-
-  for(const c of clients){
-    const payload={
-      context:{client:{...c,hl:'ru',gl:'RU',...(visitorData?{visitorData}:{})}},
-      videoId,
-      contentCheckOk:true,
-      racyCheckOk:true
-    };
-    const data=nativePost('https://www.youtube.com/youtubei/v1/player?prettyPrint=false',payload);
-    if(!data) continue;
-
-    if(data.responseContext?.visitorData && !cachedVisitorData){
-      cachedVisitorData=data.responseContext.visitorData;
-    }
-    if(data.playabilityStatus?.status!=='OK') continue;
-
-    const formats=data.streamingData?.adaptiveFormats||[];
-    const muxed=(data.streamingData?.formatStreams||[]).filter(f=>f.url && f.mimeType && f.mimeType.includes('mp4'));
-
-    if(muxed.length){
-      muxed.sort((a,b)=>(parseInt(b.qualityLabel)||0)-(parseInt(a.qualityLabel)||0));
-      muxed.forEach(f=>{
-        const q=f.qualityLabel||(f.height?f.height+'p':'360p');
-        options.push({type:'muxed',videoUrl:f.url,quality:q+' (со звуком)'});
-      });
-      if(options.length) return options;
-    }
-
-    const videos=formats.filter(f=>f.url && f.mimeType && f.mimeType.startsWith('video/mp4'));
-    const audios=formats.filter(f=>f.url && f.mimeType && f.mimeType.startsWith('audio/mp4'));
-
-    if(videos.length && audios.length){
-      const filtered=videos.filter(v=>{
-        const h=parseInt(v.qualityLabel)||v.height||0;
-        return h>0 && h<=720;
-      });
-      const pick=(filtered.length?filtered:videos).sort((a,b)=>{
-        const ha=parseInt(a.qualityLabel)||a.height||999;
-        const hb=parseInt(b.qualityLabel)||b.height||999;
-        return hb-ha;
-      });
-      audios.sort((a,b)=>(b.bitrate||0)-(a.bitrate||0));
-      const audio=audios[0];
-      pick.slice(0,3).forEach(v=>{
-        dashFallback.push({
-          type:'dash',
-          videoUrl:v.url,
-          audioUrl:audio.url,
-          quality:(v.qualityLabel||(v.height?v.height+'p':'360p'))+' (DASH, со звуком)'
-        });
-      });
-    }
-  }
-
-  if(dashFallback.length) return dashFallback;
-
-  // Piped fallback
-  for(const base of PIPED_INSTANCES){
-    try{
-      const res=await fetchTimeout(base+'/streams/'+videoId,{},4000);
-      if(!res.ok) continue;
-      const data=await res.json();
-      const list=(data.videoStreams||[]).filter(s=>s.url && s.mimeType && s.mimeType.includes('mp4') && !s.videoOnly);
-      if(list.length){
-        list.forEach(s=>options.push({type:'muxed',videoUrl:s.url,quality:(s.quality||'360p')+' (Piped, со звуком)'}));
-        return options;
-      }
-    }catch(e){}
-  }
-
-  // Cobalt fallback
-  if(!options.length){
-    for(const api of COBALT_INSTANCES){
-      try{
-        const res=await fetchTimeout(api,{
-          method:'POST',
-          headers:{'Content-Type':'application/json','Accept':'application/json'},
-          body:JSON.stringify({url:'https://www.youtube.com/watch?v='+videoId,videoQuality:'720',type:'merge'})
-        },5000);
-        if(res.ok){
-          const d=await res.json();
-          if(d.url){
-            options.push({type:'muxed',videoUrl:d.url,quality:'720p (Cobalt, со звуком)'});
-            return options;
+  clients.forEach(c=>{
+    tasks.push((async()=>{
+      const payload={
+        context:{client:{...c,hl:'ru',gl:'RU',...(visitorData?{visitorData}:{})}},
+        videoId,contentCheckOk:true,racyCheckOk:true
+      };
+      const data=nativePost('https://www.youtube.com/youtubei/v1/player?prettyPrint=false',payload);
+      if(data&&data.streamingData&&data.streamingData.formatStreams){
+        data.streamingData.formatStreams.forEach(f=>{
+          if(f.url&&f.mimeType&&f.mimeType.includes('mp4')){
+            const q=f.qualityLabel||'360p';
+            const h=parseInt(q)||360;
+            if(h<=720)addCandidate(f.url,q+' (со звуком)',4);
           }
-        }
-      }catch(e){}
-    }
-  }
+        });
+      }
+    })());
+  });
 
-  // Invidious fallback
-  if(!options.length){
-    for(const base of PROXIES){
-      try{
-        const url=`${base}/latest_version?id=${videoId}&itag=18&local=true`;
-        const r=await fetchTimeout(url,{},4000);
-        if(r.ok){
-          options.push({type:'muxed',videoUrl:url,quality:'360p (прокси, со звуком)'});
-          return options;
-        }
-      }catch(e){}
-    }
-  }
+  // Ждём максимум 3.2 секунды, потом берём что успело прийти
+  await Promise.race([Promise.allSettled(tasks),new Promise(r=>setTimeout(r,3200))]);
 
-  return options;
+  // Убираем дубликаты и сортируем: приоритет 720p/480p/360p
+  const seen=new Set();
+  const unique=[];
+  candidates.sort((a,b)=>{
+    const pa=parseInt(a.quality)||360, pb=parseInt(b.quality)||360;
+    if(pb!==pa)return pb-pa;
+    return a.priority-b.priority;
+  });
+  for(const c of candidates){
+    if(!seen.has(c.url)){seen.add(c.url);unique.push(c);}
+  }
+  return unique;
 }
 
 function clearMedia(){
-  if(syncTimer){clearInterval(syncTimer);syncTimer=null;}
   if(currentVideoEl){
     try{currentVideoEl.pause();currentVideoEl.src='';}catch(e){}
     currentVideoEl=null;
   }
-  if(currentAudioEl){
-    try{currentAudioEl.pause();currentAudioEl.src='';}catch(e){}
-    currentAudioEl=null;
-  }
 }
 
-function showTapSoundOverlay(holder, onTap){
-  const old=holder.querySelector('.tap-sound-overlay');
-  if(old) old.remove();
+function showTapOverlay(holder,onTap){
+  const old=holder.querySelector('.tap-sound-overlay');if(old)old.remove();
   const ov=document.createElement('div');
   ov.className='tap-sound-overlay';
   ov.style.cssText='position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.45);z-index:10;cursor:pointer';
   ov.innerHTML='<div style="background:var(--accent);color:#fff;padding:12px 18px;border-radius:14px;font-weight:800;font-size:15px">▶ Нажми для звука</div>';
-  ov.onclick=()=>{ ov.remove(); onTap(); };
+  ov.onclick=()=>{ov.remove();onTap();};
   holder.appendChild(ov);
 }
 
@@ -520,119 +549,74 @@ async function playVideo(id){
 
   addToHistory(info);updateSaveBtn();updateLikeUI();updatePillSubState();
 
-  const options=await getStreams(id);
-  currentStreams=options;
+  const streams=await getStreams(id);
+  currentStreams=streams;
 
-  if(!options.length){
-    holder.innerHTML='<div style="padding:20px;text-align:center;color:#fff"><div style="font-weight:bold;margin-bottom:8px">Видео недоступно</div><div style="color:#ff6b6b;font-size:13px;margin-bottom:12px">Включи VPN и нажми «Повторить»</div><button class="btn accent" onclick="playVideo(\''+id+'\')">🔄 Повторить</button></div>';
+  if(!streams.length){
+    holder.innerHTML='<div style="padding:20px;text-align:center;color:#fff"><div style="font-weight:bold;margin-bottom:8px">Видео недоступно</div><div style="color:#ff6b6b;font-size:13px;margin-bottom:12px">Проверь VPN и нажми «Повторить»</div><button class="btn accent" onclick="playVideo(\''+id+'\')">🔄 Повторить</button></div>';
     return;
   }
 
   const qs=document.getElementById('qualitySelect');
-  qs.innerHTML=options.map((o,i)=>`<option value="${i}">${o.quality}</option>`).join('');
+  qs.innerHTML=streams.map((s,i)=>`<option value="${i}">${s.quality}</option>`).join('');
   qs.style.display='inline-block';
   document.getElementById('downloadBtn').style.display='inline-block';
 
-  function tryOption(i){
-    if(i>=options.length){
-      holder.innerHTML='<div style="padding:20px;text-align:center;color:#fff">Поток не запустился</div>';
+  function tryStream(i){
+    if(i>=streams.length){
+      holder.innerHTML='<div style="padding:20px;text-align:center;color:#fff">Поток не запустился. Попробуй другое видео.</div>';
       return;
     }
     clearMedia();
     qs.value=i;
-    const opt=options[i];
-    currentStreamUrl=opt.videoUrl;
+    currentStreamUrl=streams[i].url;
 
-    if(opt.type==='dash'){
-      const v=document.createElement('video');
-      v.controls=true;v.autoplay=true;v.playsInline=true;v.preload='auto';
-      v.muted=true;
-      v.setAttribute('playsinline','');
-      v.setAttribute('referrerpolicy','no-referrer');
-      v.src=opt.videoUrl;
+    const v=document.createElement('video');
+    v.controls=true;
+    v.autoplay=true;
+    v.playsInline=true;
+    v.preload='auto';
+    v.muted=false;
+    v.volume=1;
+    v.setAttribute('playsinline','');
+    v.setAttribute('referrerpolicy','no-referrer');
+    v.src=currentStreamUrl;
+    currentVideoEl=v;
 
-      const audio=new Audio();
-      audio.preload='auto';
-      audio.src=opt.audioUrl;
-      currentAudioEl=audio;
+    holder.innerHTML='';
+    holder.appendChild(v);
 
-      holder.innerHTML='';
-      holder.appendChild(v);
-      currentVideoEl=v;
+    const timer=setTimeout(()=>{
+      if(!v.readyState||v.readyState<2){
+        v.src='';
+        tryStream(i+1);
+      }
+    },4500);
 
-      const startSync=()=>{
-        try{
-          audio.currentTime=v.currentTime;
-          audio.playbackRate=v.playbackRate;
-          audio.muted=false;
-          audio.volume=1;
-          audio.play().catch(()=>{});
-        }catch(e){}
-      };
-
-      v.addEventListener('play',startSync);
-      v.addEventListener('pause',()=>{try{audio.pause();}catch(e){}});
-      v.addEventListener('seeking',()=>{try{audio.currentTime=v.currentTime;}catch(e){}});
-      v.addEventListener('seeked',()=>{if(!v.paused)startSync();});
-      v.addEventListener('ratechange',()=>{try{audio.playbackRate=v.playbackRate;}catch(e){}});
-      v.addEventListener('ended',()=>{try{audio.pause();}catch(e){}});
-
-      syncTimer=setInterval(()=>{
-        if(!currentVideoEl||!currentAudioEl)return;
-        if(!v.paused && Math.abs(audio.currentTime-v.currentTime)>0.35){
-          try{audio.currentTime=v.currentTime;}catch(e){}
-        }
-      },400);
-
-      v.addEventListener('loadeddata',()=>{
-        v.play().then(()=>{
-          audio.play().catch(()=>{
-            showTapSoundOverlay(holder,()=>{ v.play().catch(()=>{}); audio.play().catch(()=>{}); });
-          });
-        }).catch(()=>{
-          showTapSoundOverlay(holder,()=>{ v.play().catch(()=>{}); audio.play().catch(()=>{}); });
-        });
+    v.addEventListener('loadeddata',()=>{
+      clearTimeout(timer);
+      v.muted=false;v.volume=1;
+      v.play().then(()=>{}).catch(()=>{
+        showTapOverlay(holder,()=>{v.muted=false;v.volume=1;v.play().catch(()=>{});});
       });
-      v.addEventListener('error',()=>tryOption(i+1));
-    } else {
-      const v=document.createElement('video');
-      v.controls=true;v.autoplay=true;v.playsInline=true;v.preload='auto';
-      v.muted=(opt.type==='video-only');
-      v.volume=1;
-      v.setAttribute('playsinline','');
-      v.setAttribute('referrerpolicy','no-referrer');
-      v.src=opt.videoUrl;
-      currentVideoEl=v;
+    });
 
-      holder.innerHTML='';
-      holder.appendChild(v);
-
-      const timer=setTimeout(()=>{
-        if(!v.readyState || v.readyState<2){ v.src=''; tryOption(i+1); }
-      },6000);
-
-      v.addEventListener('loadeddata',()=>{
-        clearTimeout(timer);
-        v.play().then(()=>{}).catch(()=>{
-          showTapSoundOverlay(holder,()=>{ v.muted=false; v.play().catch(()=>{}); });
-        });
-      });
-      v.addEventListener('error',()=>{ clearTimeout(timer); tryOption(i+1); });
-    }
+    v.addEventListener('error',()=>{
+      clearTimeout(timer);
+      tryStream(i+1);
+    });
   }
 
-  qs.onchange=()=>tryOption(parseInt(qs.value)||0);
-  tryOption(0);
+  qs.onchange=()=>tryStream(parseInt(qs.value)||0);
+  tryStream(0);
 }
 
 function toggleMute(){
-  if(currentAudioEl){
-    currentAudioEl.muted=!currentAudioEl.muted;
-    document.getElementById('muteBtn').innerText=currentAudioEl.muted?'🔇 Включить звук':'🔊 Звук вкл';
-  } else if(currentVideoEl){
-    currentVideoEl.muted=!currentVideoEl.muted;
-    document.getElementById('muteBtn').innerText=currentVideoEl.muted?'🔇 Включить звук':'🔊 Звук вкл';
-  }
+  if(!currentVideoEl)return;
+  currentVideoEl.muted=!currentVideoEl.muted;
+  currentVideoEl.volume=1;
+  if(!currentVideoEl.muted)currentVideoEl.play().catch(()=>{});
+  document.getElementById('muteBtn').innerText=currentVideoEl.muted?'🔇 Включить звук':'🔊 Звук вкл';
 }
 
 function downloadCurrent(){
@@ -641,7 +625,12 @@ function downloadCurrent(){
   if(window.AndroidDownloader){window.AndroidDownloader.download(currentStreamUrl,name);alert('Скачивание пошло!');}
   else window.open(currentStreamUrl,'_blank');
 }
-function closePlayer(){clearMedia();document.getElementById('playerScreen').style.display='none';document.getElementById('playerHolder').innerHTML='';}
+
+function closePlayer(){
+  clearMedia();
+  document.getElementById('playerScreen').style.display='none';
+  document.getElementById('playerHolder').innerHTML='';
+}
 
 // ===== ЛАЙКИ / СОХРАНЁННЫЕ / ИСТОРИЯ / ПОДПИСКИ =====
 function toggleSaveCurrent(){if(!currentVideo)return;let saved=JSON.parse(localStorage.getItem('tuktup_saved')||'[]');if(saved.some(s=>s.id===currentVideo.id))saved=saved.filter(s=>s.id!==currentVideo.id);else saved.unshift(currentVideo);localStorage.setItem('tuktup_saved',JSON.stringify(saved));updateSaveBtn();syncUserUI();}
@@ -662,12 +651,12 @@ function renderHistory(){const list=document.getElementById('historyList');const
 function removeHistory(id){let hist=JSON.parse(localStorage.getItem('tuktup_history')||'[]');hist=hist.filter(h=>h.id!==id);localStorage.setItem('tuktup_history',JSON.stringify(hist));renderHistory();syncUserUI();}
 function clearHistory(){localStorage.removeItem('tuktup_history');renderHistory();syncUserUI();}
 
-// ===== SHORTS =====
+// ===== SHORTS (MUXED СО ЗВУКОМ) =====
 async function loadShorts(){
   const box=document.getElementById('shortsList');
   box.innerHTML='<div class="loading" style="color:#fff">Загружаем Shorts...</div>';
   let items=await loadRealFeed('shorts');
-  if(!items.length) items=CATALOG.filter(v=>v.category==='shorts');
+  if(!items.length)items=CATALOG.filter(v=>v.category==='shorts');
   if(!items.length){box.innerHTML='<div class="loading" style="color:#fff">Нет Shorts</div>';return;}
   box.innerHTML=items.slice(0,12).map(v=>`<div class="short-card" id="short-${v.id}"><img src="${v.thumbnail||thumbUrl(v.id)}" onclick="loadShortInline('${v.id}')"><div class="short-play-btn" onclick="loadShortInline('${v.id}')">▶</div><div class="short-overlay"><div class="title" onclick="playVideo('${v.id}')">${v.title}</div><div class="sub">${v.uploader}</div></div></div>`).join('');
 }
@@ -676,37 +665,19 @@ async function loadShortInline(id){
   const card=document.getElementById('short-'+id);if(!card)return;
   clearMedia();
   card.innerHTML='<div class="loading" style="color:#fff;position:absolute;inset:0;display:flex;align-items:center;justify-content:center">Загружаем...</div>';
-  const opts=await getStreams(id);
+  const streams=await getStreams(id);
   const info=videoCache[id]||{id,title:'Shorts',uploader:'Автор'};
-  if(!opts.length){ playVideo(id); return; }
-  const opt=opts[0];
+  if(!streams.length){playVideo(id);return;}
   addToHistory(info);
-
-  if(opt.type==='dash'){
-    const v=document.createElement('video');
-    v.controls=true;v.autoplay=true;v.loop=true;v.playsInline=true;v.preload='auto';
-    v.muted=true;v.setAttribute('playsinline','');v.setAttribute('referrerpolicy','no-referrer');
-    v.src=opt.videoUrl;
-    const audio=new Audio(opt.audioUrl);
-    card.innerHTML='';card.appendChild(v);
-    currentVideoEl=v;currentAudioEl=audio;
-    const start=()=>{try{audio.currentTime=v.currentTime;audio.muted=false;audio.volume=1;audio.play().catch(()=>{});}catch(e){}};
-    v.addEventListener('play',start);
-    v.addEventListener('pause',()=>audio.pause());
-    v.addEventListener('loadeddata',()=>{v.play().then(start).catch(()=>{});});
-    syncTimer=setInterval(()=>{
-      if(!v.paused && Math.abs(audio.currentTime-v.currentTime)>0.35){try{audio.currentTime=v.currentTime;}catch(e){}}
-    },400);
-  } else {
-    const v=document.createElement('video');
-    v.controls=true;v.autoplay=true;v.loop=true;v.playsInline=true;v.preload='auto';
-    v.muted=false;v.volume=1;v.setAttribute('playsinline','');v.setAttribute('referrerpolicy','no-referrer');
-    v.src=opt.videoUrl;
-    card.innerHTML='';card.appendChild(v);
-    currentVideoEl=v;
-    v.addEventListener('loadeddata',()=>{v.play().catch(()=>{});});
-  }
-
+  const v=document.createElement('video');
+  v.controls=true;v.autoplay=true;v.loop=true;v.playsInline=true;v.preload='auto';
+  v.muted=false;v.volume=1;
+  v.setAttribute('playsinline','');v.setAttribute('referrerpolicy','no-referrer');
+  v.src=streams[0].url;
+  card.innerHTML='';card.appendChild(v);
+  currentVideoEl=v;
+  v.addEventListener('loadeddata',()=>{v.play().catch(()=>{});});
+  v.addEventListener('error',()=>playVideo(id));
   const ov=document.createElement('div');ov.className='short-overlay';
   ov.innerHTML=`<div class="title" onclick="playVideo('${id}')">${info.title}</div><div class="sub">${info.uploader}</div>`;
   card.appendChild(ov);
@@ -754,4 +725,4 @@ function playLocal(url){clearMedia();document.getElementById('playerScreen').sty
 })();
 </script>
 </body>
-</html> 
+</html>
