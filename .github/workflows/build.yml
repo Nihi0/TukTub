@@ -53,7 +53,7 @@ jobs:
               cp /tmp/icon.png "$DIR/ic_launcher_round.png" 2>/dev/null || true
             fi
           done
-          rm -rf $RES/mipmap-anydpi-v26
+          find $RES -type d -name "*-v26" -exec rm -rf {} +
 
           mkdir -p platforms/android/app/src/main/java/com/tuktup/app
           cat << 'EOF' > platforms/android/app/src/main/java/com/tuktup/app/MainActivity.java
