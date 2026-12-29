@@ -1,1286 +1,1505 @@
 <!DOCTYPE html>
-<html lang="ru" data-theme="dark">
+<html lang="ru" data-theme="glass">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>TukTub</title>
-<style>
-:root{
-  --accent:#ff2a55;
-  --bg:#0b0b0d;
-  --surface:#16161a;
-  --surface2:#23232a;
-  --text:#ffffff;
-  --muted:#9a9aa5;
-  --border:#202027;
-  --border2:#2a2a33;
-  --radius:16px;
-  --font: system-ui,-apple-system,Arial,sans-serif;
-}
-html[data-theme="light"]{
-  --bg:#f2f3f8;
-  --surface:#ffffff;
-  --surface2:#e9eaf2;
-  --text:#111116;
-  --muted:#63637a;
-  --border:#dcdde8;
-  --border2:#cfd1de;
-}
-html[data-theme="glass"]{
-  --bg:#0b0616;
-  --surface:rgba(34,20,64,0.82);
-  --surface2:rgba(58,36,102,0.78);
-  --text:#ffffff;
-  --muted:#cbb8f0;
-  --border:rgba(190,150,255,0.22);
-  --border2:rgba(190,150,255,0.34);
-}
-html[data-theme="glass"] body{
-  background:
-    radial-gradient(circle at 15% 15%, rgba(168,85,247,.28), transparent 45%),
-    radial-gradient(circle at 85% 80%, rgba(59,130,246,.22), transparent 45%),
-    #0b0616 !important;
-  background-attachment: fixed !important;
-}
-html[data-theme="glass"] .card,
-html[data-theme="glass"] header,
-html[data-theme="glass"] .nav,
-html[data-theme="glass"] .setting-box,
-html[data-theme="glass"] .profile-header,
-html[data-theme="glass"] .auth-card,
-html[data-theme="glass"] .list-item,
-html[data-theme="glass"] .btn,
-html[data-theme="glass"] .chip,
-html[data-theme="glass"] .search,
-html[data-theme="glass"] .player-topbar,
-html[data-theme="glass"] .comments-box,
-html[data-theme="glass"] .comment-form input{
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-}
-*{margin:0;padding:0;box-sizing:border-box;font-family:var(--font);-webkit-tap-highlight-color:transparent}
-body{background:var(--bg);color:var(--text);padding-bottom:86px;overflow-x:hidden}
-.card,.btn,.nav-item,.chip,.list-item,.screen,.short-card{transition:transform 180ms,background 180ms,opacity 180ms,border-color 180ms}
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>TukTub — Видео и Стримы</title>
+  <style>
+    :root {
+      --accent: #ff2a55;
+      --bg: #0f0f13;
+      --surface: #1c1c22;
+      --surface2: #282832;
+      --text: #ffffff;
+      --text-muted: #a0a0b0;
+      --border: rgba(255, 255, 255, 0.12);
+      --radius: 16px;
+      --blur: 8px;
+    }
 
-@keyframes bgShift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
-.anim-bg{background-size:300% 300% !important;animation:bgShift 9s ease infinite}
+    /* Темы */
+    html[data-theme="dark"] {
+      --bg: #0f0f13;
+      --surface: #1c1c22;
+      --surface2: #282832;
+      --text: #ffffff;
+      --text-muted: #a0a0b0;
+    }
 
-/* SPLASH */
-#splash{position:fixed;inset:0;z-index:999;background:radial-gradient(circle at 50% 40%,#2a0a4a 0%,#12001f 45%,#040006 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;transition:opacity .6s ease,visibility .6s ease}
-#splash.hide{opacity:0;visibility:hidden;pointer-events:none}
-.splash-logo{font-size:46px;font-weight:900;letter-spacing:1px;color:#d8b4fe;text-shadow:0 0 18px #a855f7,0 0 48px #7c3aed,0 0 90px #4c1d95;animation:splashPulse 1.5s ease-in-out infinite alternate}
-@keyframes splashPulse{from{transform:scale(.95);opacity:.82}to{transform:scale(1.05);opacity:1}}
-.splash-bar{width:150px;height:4px;border-radius:4px;background:rgba(168,85,247,.22);overflow:hidden}
-.splash-bar i{display:block;height:100%;width:42%;background:linear-gradient(90deg,#6d28d9,#c084fc,#6d28d9);animation:splashLoad 1.3s ease-in-out infinite}
-@keyframes splashLoad{0%{transform:translateX(-130%)}100%{transform:translateX(340%)}}
-.splash-sub{font-size:12px;color:#b794f4;opacity:.8;letter-spacing:2px;text-transform:uppercase}
+    html[data-theme="glass"] {
+      --bg: #0a0a0f;
+      --surface: rgba(30, 30, 40, 0.55);
+      --surface2: rgba(50, 50, 65, 0.65);
+      --text: #ffffff;
+      --text-muted: #b8b8cc;
+      --border: rgba(255, 255, 255, 0.18);
+    }
 
-/* AUTH */
-#authScreen{position:fixed;inset:0;background:var(--bg);z-index:100;display:flex;flex-direction:column;justify-content:center;padding:24px;overflow-y:auto}
-.auth-logo{font-size:38px;font-weight:900;color:var(--accent);text-align:center;margin-bottom:6px}
-.auth-sub{text-align:center;color:var(--muted);font-size:14px;margin-bottom:20px}
-.auth-card{background:var(--surface);border-radius:22px;padding:20px;border:1px solid var(--border2)}
-.auth-card label{display:block;font-size:12px;color:var(--muted);margin:10px 0 6px}
-.auth-card input{width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--border2);background:var(--surface2);color:var(--text);font-size:15px;outline:none}
-.auth-btn{width:100%;margin-top:16px;padding:14px;border-radius:14px;border:none;background:var(--accent);color:#fff;font-size:16px;font-weight:bold;cursor:pointer}
-.auth-btn.secondary{background:var(--surface2);color:var(--text);margin-top:10px}
-.auth-switch{text-align:center;margin-top:12px;font-size:13px;color:var(--muted);cursor:pointer}
+    html[data-theme="neon"] {
+      --bg: #070510;
+      --surface: #150e2b;
+      --surface2: #22164a;
+      --text: #eef2ff;
+      --text-muted: #a78bfa;
+      --border: rgba(139, 92, 246, 0.35);
+      --accent: #8b5cf6;
+    }
 
-/* HEADER */
-header{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;background:var(--surface);position:sticky;top:0;z-index:30;border-bottom:1px solid var(--border)}
-.logo{font-size:23px;font-weight:900;color:var(--accent)}
-.top-avatar{width:36px;height:36px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:bold;overflow:hidden;cursor:pointer;font-size:14px;color:#fff}
-.top-avatar img{width:100%;height:100%;object-fit:cover}
+    html[data-theme="light"] {
+      --bg: #f4f5f7;
+      --surface: #ffffff;
+      --surface2: #e9ecf1;
+      --text: #111118;
+      --text-muted: #5a5a6e;
+      --border: rgba(0, 0, 0, 0.1);
+    }
 
-.search-wrap{padding:12px 14px 6px}
-.search{width:100%;background:var(--surface);border:1px solid var(--border2);border-radius:14px;padding:12px 16px;color:var(--text);font-size:15px;outline:none}
-.chips{display:flex;gap:8px;padding:10px 14px 12px;overflow-x:auto;scrollbar-width:none}
-.chips::-webkit-scrollbar{display:none}
-.chip{background:var(--surface2);color:var(--text);padding:8px 15px;border-radius:20px;font-size:13px;font-weight:600;white-space:nowrap;cursor:pointer}
-.chip.active{background:var(--accent);color:#fff}
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
 
-.grid{display:grid;gap:18px;padding:6px 14px 20px}
-.card{background:var(--surface);border-radius:var(--radius);overflow:hidden;border:1px solid var(--border)}
-.thumb-wrap{position:relative;aspect-ratio:16/9;background:linear-gradient(135deg,#1c1c24,#2a1a22);cursor:pointer;display:flex;align-items:center;justify-content:center}
-.thumb{width:100%;height:100%;object-fit:cover;display:block;position:absolute;inset:0}
-.info{padding:12px}
-.title{font-size:15px;font-weight:700;line-height:1.35;margin-bottom:8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
-.sub{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.uploader-link{color:var(--text);opacity:.85;font-weight:600;cursor:pointer}
-.loading{text-align:center;padding:40px 20px;color:var(--muted);font-size:14px}
+    body {
+      background-color: var(--bg);
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      color: var(--text);
+      min-height: 100vh;
+      transition: background 0.25s ease, color 0.25s ease;
+      overflow-x: hidden;
+    }
 
-.nav{position:fixed;bottom:12px;left:12px;right:12px;height:64px;background:var(--surface);border-radius:22px;border:1px solid var(--border2);display:flex;align-items:center;justify-content:space-around;z-index:40;box-shadow:0 8px 24px rgba(0,0,0,0.35)}
-.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;color:var(--muted);cursor:pointer;padding:6px 0}
-.nav-item .ico{font-size:20px;line-height:1}
-.nav-item.active{color:var(--accent);font-weight:700}
+    /* ==================== ИСПРАВЛЕНИЕ ЛАГОВ СТЕКЛА ==================== */
+    html[data-theme="glass"] .glass,
+    html[data-theme="glass"] header,
+    html[data-theme="glass"] .card,
+    html[data-theme="glass"] .sidebar,
+    html[data-theme="glass"] .modal-box,
+    html[data-theme="glass"] .sheet,
+    html[data-theme="glass"] .setting-box,
+    html[data-theme="glass"] .profile-header,
+    html[data-theme="glass"] .player-topbar,
+    html[data-theme="glass"] .nav-item,
+    html[data-theme="glass"] .chip,
+    html[data-theme="glass"] .btn,
+    html[data-theme="glass"] input,
+    html[data-theme="glass"] .action-btn,
+    html[data-theme="glass"] .other-video-pill {
+      backdrop-filter: blur(var(--blur));
+      -webkit-backdrop-filter: blur(var(--blur));
+      transform: translateZ(0);
+      will-change: backdrop-filter;
+      border: 1px solid var(--border);
+    }
 
-/* PLAYER */
-#playerScreen{display:none;position:fixed;inset:0;background:#000;z-index:60;overflow-y:auto;padding-bottom:40px;color:#fff}
-.player-topbar{position:sticky;top:0;background:rgba(0,0,0,0.88);padding:12px 14px;display:flex;align-items:center;gap:10px;z-index:65;flex-wrap:wrap}
-.backBtn{background:#23232a;color:#fff;border:none;padding:9px 14px;border-radius:12px;font-size:14px;cursor:pointer;font-weight:600}
-#playerHolder{position:relative;width:100%;aspect-ratio:16/9;background:#000;overflow:hidden;display:flex;align-items:center;justify-content:center}
-#playerHolder video,#playerHolder iframe{width:100%;height:100%;background:#000;border:none;display:block}
-.playerTitle{padding:14px 14px 4px;font-size:17px;font-weight:800;line-height:1.3}
-.playerMeta{padding:0 14px 10px;font-size:12px;color:#a5a5b5;display:flex;gap:10px;flex-wrap:wrap}
-.channel-pill{display:inline-flex;align-items:center;gap:8px;background:#16161a;padding:6px 12px;border-radius:20px;margin:0 14px 12px;font-size:13px;font-weight:600;cursor:pointer;border:1px solid #2a2a33}
-.pill-avatar{width:24px;height:24px;border-radius:50%;background:var(--accent);display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:bold;color:#fff}
-.actions{padding:0 14px 16px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.btn{background:var(--surface2);color:var(--text);border:1px solid var(--border);padding:10px 14px;border-radius:12px;font-size:14px;cursor:pointer;font-weight:600}
-.btn.accent{background:var(--accent);color:#fff;border-color:transparent}
-.btn.saved{background:#00e676;color:#000}
-.btn.liked{background:#2e7d32;color:#fff}
-.btn.disliked{background:#b71c1c;color:#fff}
-.quality-select{background:var(--surface2);color:var(--text);border:1px solid var(--border);padding:10px;border-radius:12px;font-size:14px;font-weight:600}
+    /* Режим производительности — полностью отключает тяжелый blur */
+    html.perf-mode[data-theme="glass"] * {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+    html.perf-mode[data-theme="glass"] .glass,
+    html.perf-mode[data-theme="glass"] header,
+    html.perf-mode[data-theme="glass"] .card,
+    html.perf-mode[data-theme="glass"] .sidebar,
+    html.perf-mode[data-theme="glass"] .modal-box,
+    html.perf-mode[data-theme="glass"] .sheet,
+    html.perf-mode[data-theme="glass"] .setting-box,
+    html.perf-mode[data-theme="glass"] .profile-header,
+    html.perf-mode[data-theme="glass"] .player-topbar,
+    html.perf-mode[data-theme="glass"] .nav-item,
+    html.perf-mode[data-theme="glass"] .btn {
+      background: #1b1b22 !important;
+      border: 1px solid #30303d !important;
+    }
 
-/* COMMENTS */
-.comments-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin:0 14px 20px;padding:14px;color:var(--text)}
-.comments-head{font-size:15px;font-weight:800;margin-bottom:10px}
-.comment-form{display:flex;gap:8px;margin-bottom:14px}
-.comment-form input{flex:1;background:var(--surface2);border:1px solid var(--border2);border-radius:10px;padding:10px 12px;color:var(--text);font-size:14px;outline:none}
-.comment-item{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}
-.comment-item:last-child{border-bottom:none}
-.comment-avatar{width:34px;height:34px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;color:#fff;flex-shrink:0}
-.comment-body{flex:1;min-width:0}
-.comment-author{font-size:13px;font-weight:700}
-.comment-date{font-size:11px;color:var(--muted);margin-left:6px;font-weight:400}
-.comment-text{font-size:14px;margin:3px 0 6px;line-height:1.35;word-break:break-word}
-.comment-actions{display:flex;gap:10px;align-items:center;font-size:12px;color:var(--muted)}
-.comment-like-btn,.comment-del-btn{background:transparent;border:none;color:var(--muted);font-size:13px;cursor:pointer;padding:0}
-.comment-del-btn{color:#ff6b6b}
+    /* ==================== ОБЩАЯ РАЗМЕТКА ==================== */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      gap: 12px;
+    }
 
-.screen{display:none;padding:14px}
-.screen h2{font-size:20px;font-weight:800;margin-bottom:14px}
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 20px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .logo span {
+      background: var(--accent);
+      color: #fff;
+      padding: 2px 8px;
+      border-radius: 8px;
+      font-size: 14px;
+    }
 
-/* PROFILE */
-.profile-header{background:var(--surface);border-radius:22px;padding:0 16px 20px;text-align:center;border:1px solid var(--border2);margin-bottom:12px;overflow:hidden}
-.profile-banner{height:130px;margin:0 -16px;background:#1c1c24;position:relative}
-.avatar-big{width:96px;height:96px;border-radius:50%;background:var(--accent);margin:-48px auto 12px;display:flex;align-items:center;justify-content:center;font-size:38px;font-weight:800;overflow:hidden;border:4px solid var(--surface);position:relative;z-index:2;color:#fff}
-.avatar-big img{width:100%;height:100%;object-fit:cover}
-.profile-name{font-size:21px;font-weight:900}
-.profile-handle{color:var(--muted);font-size:14px;margin-top:2px}
-.profile-bio{color:var(--muted);font-size:13px;margin-top:6px}
-.profile-link{color:var(--accent);font-size:12px;margin-top:4px;word-break:break-all}
-.profile-stats{display:flex;justify-content:center;gap:22px;margin-top:14px;flex-wrap:wrap}
-.stat b{display:block;font-size:16px}
-.stat span{font-size:11px;color:var(--muted)}
-.profile-tabs{display:flex;gap:8px;justify-content:center;margin-top:14px}
+    .search-wrap {
+      flex: 1;
+      max-width: 480px;
+      display: flex;
+      gap: 6px;
+    }
 
-.guest-notice{background:rgba(255,42,85,.12);border:1px solid rgba(255,42,85,.35);border-radius:14px;padding:12px;margin-bottom:12px;font-size:13px;display:flex;flex-direction:column;gap:8px}
+    input, select {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      color: var(--text);
+      outline: none;
+      font-size: 14px;
+    }
 
-.setting-box{background:var(--surface);padding:14px;border-radius:var(--radius);margin-top:12px;border:1px solid var(--border)}
-.setting-box label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
-.setting-box input{width:100%;padding:11px;border-radius:11px;border:1px solid var(--border2);background:var(--surface2);color:var(--text);font-size:14px;outline:none;margin-bottom:8px}
-.color-row{display:flex;gap:10px;margin-top:6px;flex-wrap:wrap}
-.color-dot{width:32px;height:32px;border-radius:50%;cursor:pointer;border:2px solid transparent}
-.color-dot.active{border-color:var(--text);transform:scale(1.08)}
+    .btn {
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      color: var(--text);
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn-accent {
+      background: var(--accent);
+      border-color: transparent;
+      color: #fff;
+    }
 
-.opt-row{display:flex;gap:8px;flex-wrap:wrap}
-.opt-btn{background:var(--surface2);color:var(--text);border:1px solid var(--border);padding:10px 12px;border-radius:12px;font-size:13px;font-weight:600;cursor:pointer}
-.opt-btn.active{border-color:var(--accent);color:var(--accent);box-shadow:0 0 0 2px rgba(255,42,85,.18)}
+    .layout {
+      display: flex;
+      max-width: 1400px;
+      margin: 0 auto;
+      min-height: calc(100vh - 60px);
+    }
 
-.banner-grid,.wall-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.swatch{height:54px;border-radius:12px;cursor:pointer;border:2px solid transparent;position:relative;overflow:hidden;background-size:cover;background-position:center}
-.swatch.active{border-color:#fff;box-shadow:0 0 0 2px var(--accent)}
-.swatch span{position:absolute;left:6px;bottom:4px;font-size:10px;color:#fff;text-shadow:0 1px 3px #000;background:rgba(0,0,0,.35);padding:1px 5px;border-radius:6px}
+    .sidebar {
+      width: 220px;
+      padding: 14px 10px;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex-shrink: 0;
+    }
 
-.list-item{display:flex;gap:12px;background:var(--surface);border-radius:14px;padding:10px;margin-bottom:10px;cursor:pointer;border:1px solid var(--border);position:relative}
-.list-item img{width:115px;height:65px;object-fit:cover;border-radius:10px}
-.list-info{flex:1;min-width:0}
-.list-info .title{font-size:14px;margin-bottom:4px}
-.history-row{padding:10px 4px;border-bottom:1px solid var(--border);font-size:14px;cursor:pointer;display:flex;justify-content:space-between;gap:10px;align-items:center}
-.history-row span{color:var(--muted);font-size:12px}
-.delete-btn{background:transparent;border:none;color:#ff6b6b;font-size:18px;cursor:pointer;padding:0 6px;line-height:1}
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: 500;
+      font-size: 14px;
+      transition: 0.15s;
+    }
+    .nav-item:hover, .nav-item.active {
+      background: var(--surface2);
+    }
+    .nav-item.active {
+      border-left: 3px solid var(--accent);
+    }
 
-#shortsScreen{padding:0}
-#shortsList{height:calc(100vh - 145px);overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none}
-#shortsList::-webkit-scrollbar{display:none}
-.short-card{height:calc(100vh - 145px);scroll-snap-align:start;position:relative;background:#000;overflow:hidden;display:flex;align-items:center;justify-content:center}
-.short-card video,.short-card img,.short-card iframe{width:100%;height:100%;object-fit:cover;display:block;border:none}
-.short-overlay{position:absolute;left:0;right:0;bottom:0;padding:16px;background:linear-gradient(transparent,rgba(0,0,0,0.88));pointer-events:none;color:#fff}
-.short-overlay .title{font-size:15px;margin-bottom:4px;pointer-events:auto}
-.short-overlay .sub{pointer-events:auto;color:#cfcfd8}
-.short-play-btn{position:absolute;inset:0;margin:auto;width:64px;height:64px;border-radius:50%;background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;font-size:28px;color:#fff;border:2px solid rgba(255,255,255,0.4)}
+    .main-content {
+      flex: 1;
+      padding: 16px;
+      overflow-y: auto;
+    }
 
-#channelScreen{display:none;position:fixed;inset:0;background:var(--bg);z-index:55;overflow-y:auto;padding-bottom:90px}
-.channel-banner{height:110px;background:linear-gradient(135deg,var(--accent),#300)}
-.channel-info{padding:0 16px 12px;margin-top:-34px}
-.channel-avatar{width:76px;height:76px;border-radius:50%;background:var(--surface2);border:4px solid var(--bg);display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;overflow:hidden;color:var(--text)}
-.channel-name{font-size:20px;font-weight:800;margin-top:8px}
-.channel-sub{color:var(--muted);font-size:13px;margin-top:4px;margin-bottom:10px}
-</style>
+    /* ==================== КАРТОЧКИ ВИДЕО ==================== */
+    .video-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: transform 0.15s;
+    }
+    .card:active { transform: scale(0.98); }
+
+    .thumb {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      display: block;
+    }
+
+    .card-body {
+      padding: 12px;
+    }
+    .card-title {
+      font-weight: 700;
+      font-size: 15px;
+      line-height: 1.3;
+      margin-bottom: 6px;
+    }
+    .card-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* ==================== ПЛЕЕР (КАК НА СКРИНШОТЕ 3) ==================== */
+    .watch-view {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .player-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      user-select: none;
+    }
+
+    .player-video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* Световая подсветка */
+    .player-box.ambient-on {
+      box-shadow: 0 0 45px -5px var(--accent);
+    }
+
+    .player-topbar {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      padding: 10px 14px;
+      background: linear-gradient(180deg, rgba(0,0,0,0.85), transparent);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #fff;
+      z-index: 10;
+    }
+
+    .player-title-wrap {
+      display: flex;
+      flex-direction: column;
+      max-width: 70%;
+    }
+    .player-title {
+      font-size: 14px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .player-author {
+      font-size: 12px;
+      color: #ccc;
+    }
+
+    .player-top-icons {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .icon-circle {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: rgba(0,0,0,0.55);
+      border: 1px solid rgba(255,255,255,0.2);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 15px;
+    }
+
+    /* Центральные кнопки */
+    .player-center-controls {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      z-index: 10;
+    }
+
+    .center-btn {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: rgba(0,0,0,0.55);
+      border: 1px solid rgba(255,255,255,0.25);
+      color: #fff;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .center-btn.play {
+      width: 64px;
+      height: 64px;
+      font-size: 24px;
+    }
+
+    /* Нижняя панель плеера */
+    .player-bottom {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      padding: 10px 14px 12px;
+      background: linear-gradient(0deg, rgba(0,0,0,0.9), transparent);
+      z-index: 10;
+      color: #fff;
+    }
+
+    .time-row {
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 5px;
+      background: rgba(255,255,255,0.28);
+      border-radius: 99px;
+      position: relative;
+      cursor: pointer;
+      margin-bottom: 12px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 62%;
+      background: #ff0033;
+      border-radius: 99px;
+      position: relative;
+    }
+    .progress-fill::after {
+      content: "";
+      position: absolute;
+      right: -6px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #ff0033;
+    }
+
+    .player-bottom-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .actions-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .action-btn {
+      padding: 7px 12px;
+      border-radius: 99px;
+      background: rgba(255,255,255,0.14);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.15);
+      font-size: 13px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .other-video-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 10px 5px 12px;
+      border-radius: 99px;
+      background: rgba(20,20,20,0.8);
+      border: 1px solid rgba(255,255,255,0.2);
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .other-video-pill img {
+      width: 36px;
+      height: 26px;
+      border-radius: 6px;
+      object-fit: cover;
+    }
+
+    /* Плавающая фиолетовая кнопка справа (как на скрине) */
+    .float-lock-btn {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: rgba(110, 80, 140, 0.85);
+      border: 3px solid rgba(200, 190, 210, 0.65);
+      color: #1a1025;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      cursor: pointer;
+      z-index: 12;
+    }
+
+    /* ==================== МЕНЮ НАСТРОЕК ПЛЕЕРА (СКРИНШОТЫ 1 И 2) ==================== */
+    .sheet {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.96);
+      width: 92%;
+      max-width: 440px;
+      background: #222226;
+      color: #fff;
+      border-radius: 22px;
+      padding: 14px 0 8px;
+      z-index: 200;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.75);
+      border: 1px solid rgba(255,255,255,0.12);
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.18s ease;
+    }
+
+    .sheet.open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .sheet-handle {
+      width: 42px;
+      height: 4px;
+      background: rgba(255,255,255,0.3);
+      border-radius: 99px;
+      margin: 0 auto 14px;
+    }
+
+    .sheet-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 22px;
+      cursor: pointer;
+      transition: background 0.15s;
+      gap: 12px;
+    }
+    .sheet-row:hover {
+      background: rgba(255,255,255,0.06);
+    }
+
+    .sheet-row-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 17px;
+      font-weight: 500;
+    }
+
+    .sheet-icon {
+      width: 26px;
+      text-align: center;
+      font-size: 20px;
+      opacity: 0.95;
+    }
+
+    .sheet-val {
+      color: #b8b8c2;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sheet-sub {
+      font-size: 12px;
+      color: #9a9aa6;
+      margin-top: -10px;
+      padding-left: 64px;
+      margin-bottom: 6px;
+    }
+
+    .sheet-divider {
+      height: 1px;
+      background: rgba(255,255,255,0.1);
+      margin: 8px 22px;
+    }
+
+    /* Тумблер как на скриншоте 2 */
+    .toggle {
+      width: 50px;
+      height: 28px;
+      border-radius: 99px;
+      background: #555560;
+      position: relative;
+      cursor: pointer;
+      transition: 0.2s;
+      flex-shrink: 0;
+    }
+    .toggle.on {
+      background: #e5e5ec;
+    }
+    .toggle::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #222226;
+      transition: 0.2s;
+    }
+    .toggle.on::after {
+      left: 25px;
+      background: #222226;
+    }
+
+    /* ==================== ПРОФИЛЬ, НАСТРОЙКИ, АВТОРИЗАЦИЯ ==================== */
+    .profile-header {
+      position: relative;
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+
+    .profile-banner {
+      width: 100%;
+      height: 150px;
+      background-size: cover;
+      background-position: center;
+      background-color: #252530;
+      cursor: pointer;
+      position: relative;
+    }
+    .profile-banner::after {
+      content: "📷 Сменить баннер";
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      background: rgba(0,0,0,0.65);
+      color: #fff;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+    }
+
+    .profile-info {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 16px;
+      flex-wrap: wrap;
+    }
+
+    .avatar-wrap {
+      position: relative;
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 3px solid var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+      background: var(--surface2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      font-weight: 800;
+    }
+    .avatar-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .avatar-edit-badge {
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      background: var(--accent);
+      color: #fff;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .setting-box {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 16px;
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+    .setting-box h3 {
+      margin-bottom: 12px;
+      font-size: 16px;
+    }
+
+    .palette-grid {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .color-dot {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.4);
+      cursor: pointer;
+      transition: transform 0.15s;
+    }
+    .color-dot:hover { transform: scale(1.12); }
+
+    .presets-row {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+    }
+    .preset-thumb {
+      width: 110px;
+      height: 62px;
+      border-radius: 10px;
+      object-fit: cover;
+      cursor: pointer;
+      border: 2px solid transparent;
+      flex-shrink: 0;
+    }
+    .preset-thumb:hover {
+      border-color: var(--accent);
+    }
+
+    /* Модальное окно авторизации */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      z-index: 300;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-overlay.open { display: flex; }
+
+    .modal-box {
+      width: 100%;
+      max-width: 400px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px;
+    }
+    .modal-box h2 { margin-bottom: 14px; font-size: 20px; }
+    .modal-box .field { margin-bottom: 12px; }
+    .modal-box label { display: block; font-size: 13px; color: var(--text-muted); margin-bottom: 5px; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #2b2b35;
+      color: #fff;
+      padding: 11px 18px;
+      border-radius: 99px;
+      font-size: 14px;
+      z-index: 400;
+      border: 1px solid rgba(255,255,255,0.2);
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.2s;
+    }
+    .toast.show { opacity: 1; }
+
+    @media (max-width: 760px) {
+      .sidebar {
+        position: fixed;
+        bottom: 0; left: 0; right: 0;
+        width: 100%;
+        flex-direction: row;
+        justify-content: space-around;
+        border-right: none;
+        border-top: 1px solid var(--border);
+        padding: 6px;
+        z-index: 80;
+      }
+      .nav-item {
+        flex-direction: column;
+        font-size: 11px;
+        gap: 4px;
+        padding: 6px 10px;
+      }
+      .main-content {
+        padding-bottom: 80px;
+      }
+    }
+  </style>
 </head>
 <body>
 
-<div id="splash">
-  <div class="splash-logo">TukTub</div>
-  <div class="splash-bar"><i></i></div>
-  <div class="splash-sub">загрузка</div>
-</div>
-
-<div id="authScreen" style="display:none">
-  <div class="auth-logo">TukTub</div>
-  <div class="auth-sub" id="authSubtitle">Создай профиль или войди, чтобы начать</div>
-  <div class="auth-card">
-    <label>Имя</label><input id="regName" placeholder="Например: Nihi">
-    <label>Никнейм (@username)</label><input id="regUsername" placeholder="nihi0">
-    <label>Ссылка (необязательно)</label><input id="regLink" placeholder="t.me/мой_канал">
-    <label>Пароль (необязательно)</label><input id="regPass" type="password" placeholder="••••••">
-    <button class="auth-btn" id="authActionBtn" onclick="handleAuth()">Создать профиль и войти</button>
-    <button class="auth-btn secondary" id="savedLoginBtn" style="display:none" onclick="loginExisting()">Войти в сохранённый профиль</button>
-    <button class="auth-btn secondary" onclick="guestLogin()">Войти как гость</button>
-    <div class="auth-switch" id="authSwitch" onclick="toggleAuthMode()">Уже есть профиль? Войти</div>
-  </div>
-</div>
-
-<header>
-  <div class="logo">TukTub</div>
-  <div class="top-avatar" id="topAvatar" onclick="showScreen('profile')">N</div>
-</header>
-
-<div id="homeScreen">
-  <div class="search-wrap"><input class="search" id="searchInput" placeholder="Поиск видео или вставь ссылку..." onkeydown="if(event.key==='Enter')doSearch()"></div>
-  <div class="chips" id="chips">
-    <div class="chip active" data-cat="all" onclick="filterCatalog('all',this)">Все</div>
-    <div class="chip" data-cat="музыка" onclick="filterCatalog('музыка',this)">Музыка</div>
-    <div class="chip" data-cat="игры" onclick="filterCatalog('игры',this)">Игры</div>
-    <div class="chip" data-cat="обучение" onclick="filterCatalog('обучение',this)">Обучение</div>
-    <div class="chip" data-cat="фильмы" onclick="filterCatalog('фильмы',this)">Фильмы</div>
-    <div class="chip" data-cat="shorts" onclick="filterCatalog('shorts',this)">Shorts</div>
-    <div class="chip" onclick="showLocalVideos()">📁 Мои видео</div>
-  </div>
-  <div id="homeGrid" class="grid"><div class="loading">Загружаем видео...</div></div>
-</div>
-
-<div id="shortsScreen" class="screen"><div id="shortsList"><div class="loading" style="color:#fff">Загружаем Shorts...</div></div></div>
-<div id="savedScreen" class="screen"><h2>⭐ Сохранённые</h2><div id="savedList"></div></div>
-<div id="historyScreen" class="screen"><h2>🕒 История</h2><div id="historyList"></div><button class="btn" style="width:100%;margin-top:12px" onclick="clearHistory()">Очистить</button></div>
-<div id="subsScreen" class="screen"><h2>📺 Подписки</h2><div id="subsList"></div></div>
-
-<div id="profileScreen" class="screen">
-  <div id="guestNotice" class="guest-notice" style="display:none">
-    <div>Вы в гостевом режиме. Войдите, чтобы подписываться, ставить лайки, открывать каналы и настраивать профиль.</div>
-    <button class="btn accent" onclick="logout()">Войти в профиль</button>
-  </div>
-
-  <div class="profile-header">
-    <div class="profile-banner" id="profileBanner"></div>
-    <div class="avatar-big" id="profileAvatar">N</div>
-    <div class="profile-name" id="profileName">Имя</div>
-    <div class="profile-handle" id="profileHandle">@username</div>
-    <div class="profile-bio" id="profileBio">Мой канал в TukTub</div>
-    <div class="profile-link" id="profileLink"></div>
-    <div class="profile-stats">
-      <div class="stat"><b id="statSubsChannel">0</b><span>Подписчики</span></div>
-      <div class="stat"><b id="statLikes">0</b><span>Лайки</span></div>
-      <div class="stat"><b id="statVideos">0</b><span>Видео</span></div>
+  <!-- ВЕРХНЯЯ ПАНЕЛЬ -->
+  <header class="glass">
+    <div class="logo" onclick="showView('home')">
+      <span>Tuk</span>Tub
     </div>
-    <div style="display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap">
-      <button class="btn accent" onclick="changeAvatarClick()">📷 Аватар</button>
-      <button class="btn" onclick="resetAvatar()">Сбросить</button>
-      <button class="btn" onclick="copyMyLink()">🔗 Ссылка</button>
-      <button class="btn" onclick="document.getElementById('videoUploadInput').click()">📤 Загрузить видео</button>
+    <div class="search-wrap">
+      <input type="text" id="searchInput" placeholder="Поиск видео..." oninput="filterVideos()">
     </div>
-    <input type="file" id="avatarInput" accept="image/*" style="display:none" onchange="changeAvatar(event)">
-    <input type="file" id="videoUploadInput" accept="video/*" style="display:none" onchange="uploadLocalVideo(event)">
-  </div>
-
-  <div class="setting-box">
-    <label>Имя</label><input id="editName">
-    <label>Никнейм</label><input id="editUsername">
-    <label>Ссылка</label><input id="editLink">
-    <label>О себе</label><input id="editBio">
-    <button class="btn accent" style="width:100%" onclick="saveProfileData()">💾 Сохранить</button>
-  </div>
-
-  <div class="setting-box"><label>Цвет приложения</label><div class="color-row" id="colorRow"></div></div>
-
-  <div class="setting-box">
-    <label>Тема оформления</label>
-    <div class="opt-row" id="themeRow">
-      <button class="opt-btn theme-opt" data-theme="dark" onclick="setTheme('dark')">🌙 Тёмная</button>
-      <button class="opt-btn theme-opt" data-theme="light" onclick="setTheme('light')">☀️ Светлая</button>
-      <button class="opt-btn theme-opt" data-theme="glass" onclick="setTheme('glass')">🧊 Стекло</button>
+    <div style="display:flex;gap:8px;align-items:center">
+      <button class="btn btn-accent" id="authBtn" onclick="openAuthModal()">Войти</button>
+      <div class="avatar-wrap" id="topAvatar" style="width:38px;height:38px;font-size:15px" onclick="showView('profile')">T</div>
     </div>
-  </div>
+  </header>
 
-  <div class="setting-box">
-    <label>Шрифт</label>
-    <div class="opt-row" id="fontRow"></div>
-  </div>
+  <div class="layout">
+    <!-- БОКОВОЕ МЕНЮ -->
+    <aside class="sidebar glass">
+      <div class="nav-item active" data-view="home" onclick="showView('home')">🏠 <span>Главная</span></div>
+      <div class="nav-item" data-view="watch" onclick="showView('watch')">▶️ <span>Плеер</span></div>
+      <div class="nav-item" data-view="profile" onclick="showView('profile')">👤 <span>Профиль</span></div>
+      <div class="nav-item" data-view="settings" onclick="showView('settings')">⚙️ <span>Настройки</span></div>
+    </aside>
 
-  <div class="setting-box">
-    <label>Баннер профиля</label>
-    <div class="banner-grid" id="bannerGrid"></div>
-    <button class="btn" style="width:100%;margin-top:8px" onclick="document.getElementById('bannerUploadInput').click()">📷 Свой баннер (фото)</button>
-    <input type="file" id="bannerUploadInput" accept="image/*" style="display:none" onchange="uploadBanner(event)">
-  </div>
+    <!-- ОСНОВНОЙ КОНТЕНТ -->
+    <main class="main-content">
 
-  <div class="setting-box">
-    <label>Обои приложения</label>
-    <div class="wall-grid" id="wallGrid"></div>
-    <button class="btn" style="width:100%;margin-top:8px" onclick="document.getElementById('wallUploadInput').click()">🖼️ Свои обои (фото)</button>
-    <input type="file" id="wallUploadInput" accept="image/*" style="display:none" onchange="uploadWallpaper(event)">
-  </div>
+      <!-- ГЛАВНАЯ -->
+      <section id="view-home">
+        <h2 style="margin-bottom:14px">Популярные видео</h2>
+        <div class="video-grid" id="videoGrid"></div>
+      </section>
 
-  <button class="btn" style="width:100%;margin-top:14px;color:#ff6b6b" onclick="logout()">Сменить профиль</button>
-</div>
+      <!-- ПЛЕЕР (КАК НА СКРИНШОТЕ 3) -->
+      <section id="view-watch" class="watch-view">
+        <div class="player-box ambient-on" id="playerBox">
+          <!-- Видео-фон (эмуляция геймплея) -->
+          <video class="player-video" id="mainVideo" poster="https://picsum.photos/seed/rustgame/1280/720" loop muted playsinline>
+            <source src="https://www.w3schools.com/html/mov_bbb.mp4" type="video/mp4">
+          </video>
 
-<div id="channelScreen">
-  <div class="channel-banner" id="channelBanner"></div>
-  <div class="player-topbar" style="background:transparent;position:relative"><button class="backBtn" onclick="closeChannel()">← Назад</button></div>
-  <div class="channel-info">
-    <div class="channel-avatar" id="channelAvatar">A</div>
-    <div class="channel-name" id="channelName">Автор</div>
-    <div class="channel-sub" id="channelSub">Канал в TukTub</div>
-    <button class="btn accent" id="subBtn" onclick="toggleSubCurrent()">Подписаться</button>
-  </div>
-  <div id="channelVideos" class="grid"></div>
-</div>
+          <!-- Верхняя строка плеера -->
+          <div class="player-topbar glass">
+            <div class="player-title-wrap">
+              <div class="player-title">ВЫЖИТЬ 48 ЧАСОВ в СОЛО у РАКЕТНОЙ ШАХТЫ на ОФ</div>
+              <div class="player-author">@solomind1</div>
+            </div>
+            <div class="player-top-icons">
+              <button class="icon-circle" onclick="showToast('Следующее видео')">▶</button>
+              <button class="icon-circle" onclick="showToast('Трансляция на ТВ')">📺</button>
+              <button class="icon-circle" onclick="showToast('Субтитры включены')">CC</button>
+              <button class="icon-circle" onclick="openPlayerSheet1()">⚙️</button>
+            </div>
+          </div>
 
-<div id="playerScreen">
-  <div class="player-topbar">
-    <button class="backBtn" onclick="closePlayer()">← Назад</button>
-    <button class="btn" id="modeBtn" style="margin-left:auto" onclick="togglePlayerMode()">⏹ Встроенный</button>
-  </div>
-  <div id="playerHolder"></div>
-  <div class="playerTitle" id="playerTitle"></div>
-  <div class="playerMeta" id="playerMeta"></div>
-  <div class="channel-pill" onclick="openChannelFromPlayer()"><span class="pill-avatar" id="pillAvatar">A</span><span id="pillUploader">Автор</span><span id="pillSubState" style="color:var(--accent);margin-left:6px"></span></div>
-  <div class="actions">
-    <select id="qualitySelect" class="quality-select"></select>
-    <button id="muteBtn" class="btn" onclick="toggleMute()">🔊 Звук вкл</button>
-    <button id="downloadBtn" class="btn accent" onclick="downloadCurrent()">⬇ Скачать</button>
-    <button id="saveBtn" class="btn" onclick="toggleSaveCurrent()">⭐ Сохранить</button>
-    <button id="likeBtn" class="btn" onclick="rateCurrent(1)">👍</button>
-    <button id="dislikeBtn" class="btn" onclick="rateCurrent(-1)">👎</button>
-  </div>
+          <!-- Центральные кнопки управления -->
+          <div class="player-center-controls">
+            <button class="center-btn" onclick="seekVideo(-10)">⏮</button>
+            <button class="center-btn play" id="playPauseBtn" onclick="togglePlay()">▶</button>
+            <button class="center-btn" onclick="seekVideo(10)">⏭</button>
+          </div>
 
-  <div class="comments-box" id="commentsBox">
-    <div class="comments-head">Комментарии <span id="commentsCount"></span></div>
-    <div class="comment-form">
-      <input id="commentInput" placeholder="Написать комментарий...">
-      <button class="btn accent" onclick="submitComment()">Отправить</button>
-    </div>
-    <div id="commentsList"></div>
-  </div>
-</div>
+          <!-- Плавающая кнопка блокировки экрана справа -->
+          <div class="float-lock-btn" title="Блокировка экрана" onclick="toggleScreenLock()">☝</div>
 
-<div class="nav">
-  <div class="nav-item active" id="navHome" onclick="showScreen('home')"><span class="ico">🏠</span>Главная</div>
-  <div class="nav-item" id="navShorts" onclick="showScreen('shorts')"><span class="ico">⚡</span>Shorts</div>
-  <div class="nav-item" id="navProfile" onclick="showScreen('profile')"><span class="ico">👤</span>Профиль</div>
-</div>
-
-<script>
-const PROXY = 'https://nihi0.gleb04973.workers.dev/?url=';
-const COLORS=['#ff2a55','#ff4081','#ff6d00','#ffab00','#ffd600','#aeea00','#00e676','#00bfa5','#00bcd4','#00c6ff','#2979ff','#651fff','#aa00ff','#d500f9','#f50057','#8d6e63'];
-
-const CATALOG=[
-  {id:'dQw4w9WgXcQ',title:'Rick Astley - Never Gonna Give You Up',uploader:'Rick Astley',category:'музыка'},
-  {id:'9bZkp7q19f0',title:'PSY - GANGNAM STYLE',uploader:'officialpsy',category:'музыка'},
-  {id:'kJQP7kiw5Fk',title:'Luis Fonsi - Despacito',uploader:'Luis Fonsi',category:'музыка'},
-  {id:'OPf0YbXqDm0',title:'Mark Ronson - Uptown Funk',uploader:'Mark Ronson',category:'музыка'},
-  {id:'fJ9rUzIMcZQ',title:'Queen - Bohemian Rhapsody',uploader:'Queen Official',category:'музыка'},
-  {id:'hTWKbfoikeg',title:'Nirvana - Smells Like Teen Spirit',uploader:'Nirvana',category:'музыка'},
-  {id:'YQHsXMglC9A',title:'Adele - Hello',uploader:'Adele',category:'музыка'},
-  {id:'CevxZvSJLk8',title:'Katy Perry - Roar',uploader:'Katy Perry',category:'музыка'},
-  {id:'M7FIvfx5J10',title:'Grand Theft Auto V — трейлер',uploader:'Rockstar Games',category:'игры'},
-  {id:'QkkoHAzjnUs',title:'GTA V — Official Trailer',uploader:'Rockstar Games',category:'игры'},
-  {id:'jNQXAC9IVRw',title:'Первое видео в истории',uploader:'jawed',category:'игры'},
-  {id:'M7lc1UVf-VE',title:'Разработка приложений — урок 1',uploader:'Dev School',category:'обучение'},
-  {id:'W6NZfCO5SIk',title:'JavaScript за 1 час',uploader:'CodeCamp',category:'обучение'},
-  {id:'PkZNo7MFNFg',title:'JavaScript — полный курс',uploader:'freeCodeCamp',category:'обучение'},
-  {id:'rfscVS0vtbw',title:'Python для начинающих',uploader:'freeCodeCamp',category:'обучение'},
-  {id:'bMknfKXIFA8',title:'React — курс для новичков',uploader:'freeCodeCamp',category:'обучение'},
-  {id:'zSWdZVtXT7E',title:'Интерстеллар — трейлер',uploader:'КиноТрейлер',category:'фильмы'},
-  {id:'YoHD9XEInc0',title:'Начало — трейлер',uploader:'КиноТрейлер',category:'фильмы'},
-  {id:'TcMBFSGVi1c',title:'Мстители: Финал — трейлер',uploader:'КиноТрейлер',category:'фильмы'},
-  {id:'JfVOs4VSpmA',title:'Человек-паук — трейлер',uploader:'КиноТрейлер',category:'фильмы'},
-  {id:'jNQXAC9IVRw',title:'Короткое видео #1',uploader:'Shorts',category:'shorts'},
-  {id:'dQw4w9WgXcQ',title:'Короткое видео #2',uploader:'Shorts',category:'shorts'},
-  {id:'9bZkp7q19f0',title:'Короткое видео #3',uploader:'Shorts',category:'shorts'}
-];
-
-const PIPED=['https://pipedapi.kavin.rocks','https://pipedapi.adminforge.de','https://pipedapi.leptons.xyz','https://api.piped.private.coffee'];
-const INV=['https://invidious.f5.si','https://inv.nadeko.net','https://yewtu.be'];
-
-const BANNERS=[
-  {id:'none',name:'Без',css:'linear-gradient(135deg,#1c1c24,#23232a)'},
-  {id:'aurora',name:'Аврора',css:'linear-gradient(120deg,#00c6ff,#0072ff,#7b1fa2,#00e676,#00c6ff)',anim:true},
-  {id:'neon',name:'Неон',css:'linear-gradient(120deg,#ff00cc,#333399,#ff00cc)',anim:true},
-  {id:'sunset',name:'Закат',css:'linear-gradient(120deg,#ff512f,#dd2476,#ff512f)',anim:true},
-  {id:'fire',name:'Огонь',css:'linear-gradient(120deg,#f12711,#f5af19,#f12711)',anim:true},
-  {id:'ice',name:'Лёд',css:'linear-gradient(120deg,#83a4d4,#b6fbff,#83a4d4)',anim:true},
-  {id:'violet',name:'Фиолет',css:'linear-gradient(120deg,#4a00e0,#8e2de2,#4a00e0)',anim:true},
-  {id:'matrix',name:'Матрица',css:'linear-gradient(120deg,#0f2027,#203a43,#2c5364,#0f2027)',anim:true},
-  {id:'gold',name:'Золото',css:'linear-gradient(120deg,#f7971e,#ffd200,#f7971e)',anim:true},
-  {id:'rainbow',name:'Радуга',css:'linear-gradient(120deg,#ff0000,#ff7f00,#ffff00,#00ff00,#0000ff,#4b0082,#9400d3,#ff0000)',anim:true},
-  {id:'ocean',name:'Океан',css:'linear-gradient(120deg,#2193b0,#6dd5ed,#2193b0)',anim:true},
-  {id:'candy',name:'Карамель',css:'linear-gradient(120deg,#ff9a9e,#fad0c4,#ff9a9e)',anim:true},
-  {id:'accent',name:'Цвет приложения',accent:true},
-  {id:'custom',name:'Свой',custom:true}
-];
-
-const WALLPAPERS=[
-  {id:'default',name:'Стандарт'},
-  {id:'purple',name:'Фиолет',css:'linear-gradient(135deg,#12001f,#3a0ca3,#7209b7,#12001f)',anim:true},
-  {id:'ocean',name:'Океан',css:'linear-gradient(135deg,#001f3f,#0072ff,#00c6ff,#001f3f)',anim:true},
-  {id:'sunset',name:'Закат',css:'linear-gradient(135deg,#2b0a1f,#ff512f,#dd2476,#2b0a1f)',anim:true},
-  {id:'aurora',name:'Аврора',css:'linear-gradient(135deg,#001a17,#00e676,#00c6ff,#7b1fa2,#001a17)',anim:true},
-  {id:'neon',name:'Неон',css:'linear-gradient(135deg,#12002e,#ff00cc,#333399,#12002e)',anim:true},
-  {id:'space',name:'Космос',css:'radial-gradient(circle at 20% 30%,rgba(255,255,255,.9) 1px,transparent 2px),radial-gradient(circle at 70% 60%,rgba(255,255,255,.7) 1px,transparent 2px),radial-gradient(circle at 40% 80%,rgba(255,255,255,.5) 1px,transparent 2px),linear-gradient(160deg,#050014,#12002e,#050014)'},
-  {id:'matrix',name:'Матрица',css:'linear-gradient(160deg,#02110a,#063d1e,#02110a)',anim:true},
-  {id:'fire',name:'Огонь',css:'linear-gradient(135deg,#1a0500,#f12711,#f5af19,#1a0500)',anim:true},
-  {id:'ice',name:'Лёд',css:'linear-gradient(135deg,#0b1c2c,#83a4d4,#b6fbff,#0b1c2c)',anim:true},
-  {id:'candy',name:'Карамель',css:'linear-gradient(135deg,#2a0f1a,#ff9a9e,#fad0c4,#2a0f1a)',anim:true},
-  {id:'gold',name:'Золото',css:'linear-gradient(135deg,#1a1200,#f7971e,#ffd200,#1a1200)',anim:true},
-  {id:'banner',name:'Как баннер',bannerSync:true},
-  {id:'accent',name:'Цвет приложения',accent:true},
-  {id:'custom',name:'Свой',custom:true}
-];
-
-const FONTS=[
-  {id:'main',name:'Системный',css:'system-ui,-apple-system,Arial,sans-serif'},
-  {id:'serif',name:'Serif',css:'Georgia,"Times New Roman",serif'},
-  {id:'mono',name:'Mono',css:'"Courier New",monospace'},
-  {id:'round',name:'Rounded',css:'"Trebuchet MS",Verdana,sans-serif'}
-];
-
-const videoCache={};
-let currentVideo=null,currentStreams=[],currentStreamUrl='',currentChannel='',authMode='register';
-let currentVideoEl=null,currentAudioEl=null,syncTimer=null,cachedVisitorData=null;
-let currentMode='auto';
-
-function thumbUrl(id){return `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;}
-function px(url){return PROXY+encodeURIComponent(url);}
-function safeParse(str,fallback=null){try{return JSON.parse(str);}catch(e){return fallback;}}
-function hashStr(s){let h=0;for(let i=0;i<s.length;i++){h=(h<<5)-h+s.charCodeAt(i);h|=0;}return Math.abs(h);}
-function formatNum(n){n=Number(n)||0;if(n>=1000000)return (n/1000000).toFixed(1).replace('.0','')+'M';if(n>=1000)return (n/1000).toFixed(1).replace('.0','')+'K';return String(n);}
-function delay(ms){return new Promise(r=>setTimeout(()=>r([]),ms));}
-function timeAgo(ts){const s=Math.floor((Date.now()-ts)/1000);if(s<60)return'только что';const m=Math.floor(s/60);if(m<60)return m+' мин. назад';const h=Math.floor(m/60);if(h<24)return h+' ч. назад';const d=Math.floor(h/24);if(d<30)return d+' дн. назад';const mo=Math.floor(d/30);if(mo<12)return mo+' мес. назад';return Math.floor(mo/12)+' г. назад';}
-
-function ensureStats(info){
-  if(!info)return;
-  if(info._statsReady)return;
-  const h=hashStr(info.id);
-  if(!info.views)info.views=1000+(h%98000);
-  if(!info.likes)info.likes=Math.floor(info.views*0.045);
-  if(!info.dislikes)info.dislikes=Math.floor(info.views*0.004);
-  if(!info.publishDate){
-    const days=h%720;
-    info.publishDate=new Date(Date.now()-days*86400000).toISOString().slice(0,10);
-  }
-  info._statsReady=true;
-}
-
-function enrichInfoFromPlayer(id,data){
-  const info=videoCache[id];if(!info||!data)return;
-  if(data.videoDetails){
-    if(data.videoDetails.viewCount)info.views=parseInt(data.videoDetails.viewCount);
-    if(data.videoDetails.author)info.uploader=data.videoDetails.author;
-    if(data.videoDetails.title)info.title=data.videoDetails.title;
-  }
-  if(data.microformat&&data.microformat.playerMicroformatRenderer){
-    const m=data.microformat.playerMicroformatRenderer;
-    const pd=(m.publishDate||m.uploadDate||'').slice(0,10);
-    if(pd)info.publishDate=pd;
-  }
-  info._statsReady=false;ensureStats(info);
-  if(currentVideo&&currentVideo.id===id){
-    document.getElementById('playerTitle').innerText=info.title;
-    document.getElementById('pillUploader').innerText=info.uploader;
-    renderPlayerMeta();
-  }
-}
-
-function renderPlayerMeta(){
-  const el=document.getElementById('playerMeta');if(!el||!currentVideo)return;
-  const v=currentVideo;
-  ensureStats(v);
-  el.innerHTML=`<span>${formatNum(v.views)} просмотров</span><span>${v.publishDate||''}</span><span>👍 ${formatNum(v.likes)}</span><span>👎 ${formatNum(v.dislikes)}</span>`;
-}
-
-/* ===== ТЕМА / ШРИФТ / ОБОИ / БАННЕР ===== */
-function getBannerDef(id){return BANNERS.find(b=>b.id===id)||BANNERS[0];}
-function bannerCss(b){
-  if(b.accent){const a=localStorage.getItem('tuktup_accent')||'#ff2a55';return `linear-gradient(120deg,${a},#1b1b2e,${a})`;}
-  return b.css||'linear-gradient(135deg,#1c1c24,#23232a)';
-}
-function applyBannerTo(el,id){
-  if(!el)return;
-  el.classList.remove('anim-bg');el.style.background='';el.style.backgroundSize='';
-  const b=getBannerDef(id||'none');
-  if(b.custom){const url=localStorage.getItem('tuktup_banner_custom');el.style.background=url?`url(${url}) center/cover no-repeat`:'linear-gradient(135deg,#2a2a33,#1c1c24)';return;}
-  el.style.background=bannerCss(b);
-  if(b.anim){el.style.backgroundSize='300% 300%';el.classList.add('anim-bg');}
-}
-function applyProfileBanner(){const el=document.getElementById('profileBanner');if(el)applyBannerTo(el,localStorage.getItem('tuktup_banner')||'aurora');}
-
-function applyWallpaper(){
-  const id=localStorage.getItem('tuktup_wallpaper')||'default';
-  const body=document.body;
-  body.classList.remove('anim-bg');body.style.background='';body.style.backgroundSize='';body.style.backgroundAttachment='';
-  if(document.documentElement.dataset.theme==='glass')return;
-  if(id==='default')return;
-  if(id==='custom'){const url=localStorage.getItem('tuktup_wallpaper_custom');if(url)body.style.background=`url(${url}) center/cover fixed no-repeat`;return;}
-  if(id==='banner'){
-    const b=getBannerDef(localStorage.getItem('tuktup_banner')||'aurora');
-    if(b.custom){const url=localStorage.getItem('tuktup_banner_custom');if(url)body.style.background=`url(${url}) center/cover fixed no-repeat`;return;}
-    body.style.background=bannerCss(b);body.style.backgroundAttachment='fixed';
-    if(b.anim){body.style.backgroundSize='300% 300%';body.classList.add('anim-bg');}
-    return;
-  }
-  if(id==='accent'){
-    const a=localStorage.getItem('tuktup_accent')||'#ff2a55';
-    body.style.background=`linear-gradient(135deg,#0b0b0d,${a},#0b0b0d)`;
-    body.style.backgroundAttachment='fixed';body.style.backgroundSize='300% 300%';body.classList.add('anim-bg');
-    return;
-  }
-  const w=WALLPAPERS.find(x=>x.id===id);
-  if(w&&w.css){body.style.background=w.css;body.style.backgroundAttachment='fixed';if(w.anim){body.style.backgroundSize='300% 300%';body.classList.add('anim-bg');}}
-}
-
-function applyThemeSetting(){
-  const t=localStorage.getItem('tuktup_theme')||'dark';
-  document.documentElement.dataset.theme=t;
-  document.querySelectorAll('.theme-opt').forEach(el=>el.classList.toggle('active',el.dataset.theme===t));
-}
-function setTheme(t){localStorage.setItem('tuktup_theme',t);applyThemeSetting();applyTheme();applyWallpaper();}
-
-function applyFontSetting(){
-  const id=localStorage.getItem('tuktup_font')||'main';
-  const f=FONTS.find(x=>x.id===id)||FONTS[0];
-  document.documentElement.style.setProperty('--font',f.css);
-  document.querySelectorAll('.font-opt').forEach(el=>el.classList.toggle('active',el.dataset.font===id));
-}
-function setFont(id){localStorage.setItem('tuktup_font',id);applyFontSetting();}
-
-function renderThemeRow(){
-  const row=document.getElementById('themeRow');if(!row)return;
-  const cur=localStorage.getItem('tuktup_theme')||'dark';
-  row.querySelectorAll('.theme-opt').forEach(el=>el.classList.toggle('active',el.dataset.theme===cur));
-}
-function renderFontRow(){
-  const row=document.getElementById('fontRow');if(!row)return;
-  const cur=localStorage.getItem('tuktup_font')||'main';
-  row.innerHTML=FONTS.map(f=>`<button class="opt-btn font-opt ${f.id===cur?'active':''}" data-font="${f.id}" style="font-family:${f.css}" onclick="setFont('${f.id}')">${f.name}</button>`).join('');
-}
-function renderBannerGrid(){
-  const grid=document.getElementById('bannerGrid');if(!grid)return;
-  const cur=localStorage.getItem('tuktup_banner')||'aurora';
-  grid.innerHTML=BANNERS.map(b=>{
-    let style='';
-    if(b.custom){const url=localStorage.getItem('tuktup_banner_custom');style=url?`background-image:url(${url});background-size:cover;background-position:center`:'background:linear-gradient(135deg,#333,#111)';}
-    else if(b.accent){const a=localStorage.getItem('tuktup_accent')||'#ff2a55';style=`background:linear-gradient(120deg,${a},#1b1b2e,${a})`;}
-    else style='background:'+b.css;
-    return `<div class="swatch ${cur===b.id?'active':''}" style="${style}" onclick="setBanner('${b.id}')"><span>${b.name}</span></div>`;
-  }).join('');
-}
-function renderWallpaperGrid(){
-  const grid=document.getElementById('wallGrid');if(!grid)return;
-  const cur=localStorage.getItem('tuktup_wallpaper')||'default';
-  grid.innerHTML=WALLPAPERS.map(w=>{
-    let style='';
-    if(w.id==='default')style='background:linear-gradient(135deg,#16161a,#2a2a33)';
-    else if(w.id==='custom'){const url=localStorage.getItem('tuktup_wallpaper_custom');style=url?`background-image:url(${url});background-size:cover;background-position:center`:'background:linear-gradient(135deg,#333,#111)';}
-    else if(w.id==='banner'){const b=getBannerDef(localStorage.getItem('tuktup_banner')||'aurora');if(b.custom){const url=localStorage.getItem('tuktup_banner_custom');style=url?`background-image:url(${url});background-size:cover;background-position:center`:'background:linear-gradient(135deg,#2a2a33,#1c1c24)';}else style='background:'+bannerCss(b);}
-    else if(w.id==='accent'){const a=localStorage.getItem('tuktup_accent')||'#ff2a55';style=`background:linear-gradient(135deg,#0b0b0d,${a},#0b0b0d)`;}
-    else if(w.css)style='background:'+w.css;
-    return `<div class="swatch ${cur===w.id?'active':''}" style="${style}" onclick="setWallpaper('${w.id}')"><span>${w.name}</span></div>`;
-  }).join('');
-}
-function setBanner(id){localStorage.setItem('tuktup_banner',id);applyProfileBanner();renderBannerGrid();if((localStorage.getItem('tuktup_wallpaper')||'default')==='banner')applyWallpaper();renderWallpaperGrid();}
-function setWallpaper(id){localStorage.setItem('tuktup_wallpaper',id);applyWallpaper();renderWallpaperGrid();}
-
-function compressBanner(file,cb){
-  const reader=new FileReader();
-  reader.onload=e=>{
-    const img=new Image();
-    img.onload=()=>{
-      const w=900,h=300,ratio=w/h;
-      const c=document.createElement('canvas');c.width=w;c.height=h;
-      const ctx=c.getContext('2d');
-      const sr=img.width/img.height;let sw,sh,sx,sy;
-      if(sr>ratio){sh=img.height;sw=sh*ratio;sx=(img.width-sw)/2;sy=0;}
-      else{sw=img.width;sh=sw/ratio;sx=0;sy=(img.height-sh)/2;}
-      ctx.drawImage(img,sx,sy,sw,sh,0,0,w,h);
-      cb(c.toDataURL('image/jpeg',0.78));
-    };
-    img.src=e.target.result;
-  };
-  reader.readAsDataURL(file);
-}
-function compressWallpaper(file,cb){
-  const reader=new FileReader();
-  reader.onload=e=>{
-    const img=new Image();
-    img.onload=()=>{
-      let w=img.width,h=img.height;
-      const scale=Math.min(1,1080/w,1920/h);
-      w=Math.round(w*scale);h=Math.round(h*scale);
-      const c=document.createElement('canvas');c.width=w;c.height=h;
-      c.getContext('2d').drawImage(img,0,0,w,h);
-      cb(c.toDataURL('image/jpeg',0.72));
-    };
-    img.src=e.target.result;
-  };
-  reader.readAsDataURL(file);
-}
-function uploadBanner(event){if(!requireAccount('менять баннер'))return;const file=event.target.files[0];if(!file)return;compressBanner(file,url=>{localStorage.setItem('tuktup_banner_custom',url);setBanner('custom');alert('Баннер установлен!');});}
-function uploadWallpaper(event){const file=event.target.files[0];if(!file)return;compressWallpaper(file,url=>{localStorage.setItem('tuktup_wallpaper_custom',url);setWallpaper('custom');alert('Обои установлены!');});}
-
-/* ===== ПРОФИЛЬ / ГОСТЬ ===== */
-function getUser(){const u=safeParse(localStorage.getItem('tuktup_user'),null);if(!u||!u.username)return null;return u;}
-function isGuest(){const u=getUser();return !!(u&&u.isGuest);}
-function requireAccount(action){if(isGuest()){alert('Гостевой режим: чтобы '+action+', войди в профиль (кнопка «Сменить профиль»).');return false;}return true;}
-
-function showSavedLoginIfExists(){const ex=getUser();const btn=document.getElementById('savedLoginBtn');if(ex&&btn){btn.style.display='block';btn.innerText='Войти как '+(ex.displayName||ex.username);}else if(btn){btn.style.display='none';}}
-function toggleAuthMode(){authMode=authMode==='register'?'login':'register';document.getElementById('authActionBtn').innerText=authMode==='register'?'Создать профиль и войти':'Войти';document.getElementById('authSubtitle').innerText=authMode==='register'?'Создай профиль или войди':'Войди в свой профиль';document.getElementById('authSwitch').innerText=authMode==='register'?'Уже есть профиль? Войти':'Нет профиля? Создать';}
-function handleAuth(){
-  const name=document.getElementById('regName').value.trim();
-  const username=document.getElementById('regUsername').value.trim().replace(/^@/,'').toLowerCase();
-  const link=document.getElementById('regLink').value.trim();
-  const pass=document.getElementById('regPass').value.trim()||'1234';
-  if(authMode==='register'){
-    if(!username)return alert('Введи хотя бы никнейм');
-    const displayName=name||username;
-    localStorage.setItem('tuktup_user',JSON.stringify({displayName,username,link:link||'',pass,bio:'Мой канал в TukTub',avatar:'',isGuest:false}));
-    enterApp();
-  }else{
-    const ex=getUser();
-    if(ex){enterApp();}
-    else{
-      if(!username)return alert('Введи никнейм или нажми «Войти как гость»');
-      localStorage.setItem('tuktup_user',JSON.stringify({displayName:name||username,username,link,pass,bio:'Мой канал в TukTub',avatar:'',isGuest:false}));
-      enterApp();
-    }
-  }
-}
-function loginExisting(){const ex=getUser();if(!ex)return alert('Сохранённого профиля нет');enterApp();}
-function guestLogin(){localStorage.setItem('tuktup_user',JSON.stringify({displayName:'Гость',username:'guest',link:'',pass:'',bio:'Гостевой профиль',avatar:'',isGuest:true}));enterApp();}
-function enterApp(){document.getElementById('authScreen').style.display='none';syncUserUI();showScreen('home');loadHomeFeed();}
-function logout(){localStorage.removeItem('tuktup_user');document.getElementById('authScreen').style.display='flex';showSavedLoginIfExists();}
-
-function updateProfileStats(){
-  const u=getUser();if(!u)return;
-  const h=hashStr(u.username||'user');
-  const subsEl=document.getElementById('statSubsChannel');if(subsEl)subsEl.innerText=formatNum(1000+(h%90000));
-  const likesEl=document.getElementById('statLikes');if(likesEl)likesEl.innerText=formatNum(5000+(h%50000));
-  const subs2=document.getElementById('statSubs');if(subs2)subs2.innerText=safeParse(localStorage.getItem('tuktup_subs'),[]).length;
-  const saved=document.getElementById('statSaved');if(saved)saved.innerText=safeParse(localStorage.getItem('tuktup_saved'),[]).length;
-  const hist=document.getElementById('statHistory');if(hist)hist.innerText=safeParse(localStorage.getItem('tuktup_history'),[]).length;
-  countLocalVideos(n=>{const v=document.getElementById('statVideos');if(v)v.innerText=String(n);});
-}
-
-function syncUserUI(){
-  const u=getUser();if(!u)return;
-  const initial=(u.displayName||u.username||'N')[0].toUpperCase();
-  const avatarHTML=u.avatar?`<img src="${u.avatar}">`:initial;
-  document.getElementById('topAvatar').innerHTML=avatarHTML;
-  document.getElementById('profileAvatar').innerHTML=avatarHTML;
-  document.getElementById('profileName').innerText=u.displayName||'Имя';
-  document.getElementById('profileHandle').innerText='@'+(u.username||'user');
-  document.getElementById('profileBio').innerText=u.bio||'Мой канал в TukTub';
-  document.getElementById('profileLink').innerText=u.link?'🔗 '+u.link:'';
-  const en=document.getElementById('editName');if(en)en.value=u.displayName||'';
-  const eu=document.getElementById('editUsername');if(eu)eu.value=u.username||'';
-  const el=document.getElementById('editLink');if(el)el.value=u.link||'';
-  const eb=document.getElementById('editBio');if(eb)eb.value=u.bio||'';
-  const gn=document.getElementById('guestNotice');if(gn)gn.style.display=isGuest()?'flex':'none';
-  updateProfileStats();
-}
-function saveProfileData(){
-  if(!requireAccount('менять профиль'))return;
-  const u=getUser();if(!u)return;
-  const name=document.getElementById('editName').value.trim();
-  const username=document.getElementById('editUsername').value.trim().replace(/^@/,'').toLowerCase();
-  const link=document.getElementById('editLink').value.trim();
-  const bio=document.getElementById('editBio').value.trim();
-  if(!username)return alert('Никнейм обязателен');
-  u.displayName=name||username;u.username=username;u.link=link;u.bio=bio||'Мой канал в TukTub';
-  localStorage.setItem('tuktup_user',JSON.stringify(u));
-  syncUserUI();alert('Сохранено!');
-}
-function copyMyLink(){const u=getUser();if(!u)return;const link=u.link||('tuktup.app/@'+u.username);if(navigator.clipboard)navigator.clipboard.writeText(link).then(()=>alert('Скопировано: '+link));else alert('Ссылка: '+link);}
-
-function changeAvatarClick(){if(!requireAccount('менять аватар'))return;document.getElementById('avatarInput').click();}
-function changeAvatar(event){
-  if(!requireAccount('менять аватар'))return;
-  const file=event.target.files[0];if(!file)return;
-  const reader=new FileReader();
-  reader.onload=e=>{
-    const img=new Image();
-    img.onload=()=>{
-      const c=document.createElement('canvas');const size=200;c.width=size;c.height=size;
-      const ctx=c.getContext('2d');const m=Math.min(img.width,img.height);
-      ctx.drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,size,size);
-      const dataUrl=c.toDataURL('image/jpeg',0.8);
-      const u=getUser();if(u){u.avatar=dataUrl;localStorage.setItem('tuktup_user',JSON.stringify(u));syncUserUI();}
-    };
-    img.src=e.target.result;
-  };
-  reader.readAsDataURL(file);
-}
-function resetAvatar(){if(!requireAccount('менять аватар'))return;const u=getUser();if(!u)return;u.avatar='';localStorage.setItem('tuktup_user',JSON.stringify(u));syncUserUI();}
-
-/* ===== АКЦЕНТ ===== */
-function applyTheme(){
-  const accent=localStorage.getItem('tuktup_accent')||'#ff2a55';
-  document.documentElement.style.setProperty('--accent',accent);
-  const row=document.getElementById('colorRow');
-  if(row)row.innerHTML=COLORS.map(c=>`<div class="color-dot ${c===accent?'active':''}" style="background:${c}" onclick="setAccent('${c}')"></div>`).join('');
-}
-function setAccent(color){localStorage.setItem('tuktup_accent',color);applyTheme();renderBannerGrid();renderWallpaperGrid();applyProfileBanner();applyWallpaper();}
-
-/* ===== НАВИГАЦИЯ ===== */
-function showScreen(name){
-  closePlayer();document.getElementById('channelScreen').style.display='none';
-  ['home','shorts','saved','history','subs','profile'].forEach(s=>{const el=document.getElementById(s+'Screen');if(el)el.style.display=(s===name)?'block':'none';});
-  document.querySelectorAll('.nav-item').forEach(el=>el.classList.remove('active'));
-  const map={home:'navHome',shorts:'navShorts',profile:'navProfile'};
-  if(map[name])document.getElementById(map[name]).classList.add('active');
-  if(name==='saved')renderSaved();
-  if(name==='history')renderHistory();
-  if(name==='subs')renderSubs();
-  if(name==='profile'){syncUserUI();renderThemeRow();renderFontRow();renderBannerGrid();renderWallpaperGrid();loadProfileVideos();}
-  if(name==='shorts')loadShorts();
-}
-
-function normalizeVideo(v){
-  const id=v.videoId||v.id;if(!id)return null;
-  const info={id,title:v.title||'Без названия',uploader:v.uploader||'TukTub',thumbnail:v.thumbnail||thumbUrl(id),views:v.views||0,duration:v.duration||0,publishDate:v.publishDate||''};
-  videoCache[id]=info;ensureStats(info);return info;
-}
-function renderVideoCards(videos,containerId){
-  const box=document.getElementById(containerId);if(!box)return;
-  if(!videos||!videos.length){box.innerHTML='<div class="loading">Ничего не найдено</div>';return;}
-  box.innerHTML=videos.map(v=>{
-    const info=normalizeVideo(v);if(!info)return '';
-    return `<div class="card"><div class="thumb-wrap" onclick="playVideo('${info.id}')"><img class="thumb" src="${info.thumbnail}" onerror="this.remove()"></div><div class="info"><div class="title" onclick="playVideo('${info.id}')">${info.title}</div><div class="sub"><span class="uploader-link" onclick="openChannelByVideo('${info.id}')">${info.uploader}</span> • ${formatNum(info.views)} просм. • ${info.publishDate}</div></div></div>`;
-  }).join('');
-}
-
-/* ===== ЗАПРОСЫ ЧЕРЕЗ WORKER ===== */
-async function workerFetch(target,payload,ms=5000){
-  try{
-    const ctrl=new AbortController();const t=setTimeout(()=>ctrl.abort(),ms);
-    const res=await fetch(px(target),{
-      method:payload?'POST':'GET',
-      headers:payload?{'Content-Type':'application/json','Accept':'application/json'}:{'Accept':'application/json'},
-      body:payload?JSON.stringify(payload):undefined,
-      signal:ctrl.signal
-    });
-    clearTimeout(t);
-    if(!res.ok)return null;
-    return await res.json();
-  }catch(e){return null;}
-}
-async function getVisitorData(){
-  if(cachedVisitorData)return cachedVisitorData;
-  const r=await workerFetch('https://www.youtube.com/youtubei/v1/visitor_id?prettyPrint=false',{
-    context:{client:{clientName:'ANDROID',clientVersion:'20.10.38',osName:'Android',osVersion:'11',hl:'ru',gl:'RU'}}
-  },3500);
-  if(r&&r.responseContext&&r.responseContext.visitorData){cachedVisitorData=r.responseContext.visitorData;return cachedVisitorData;}
-  return null;
-}
-
-/* ===== ЛЕНТА / ПОИСК ===== */
-function parseSearchResponse(json){
-  const out=[];
-  const contents=json?.contents?.twoColumnSearchResultsRenderer?.primaryContents?.sectionListRenderer?.contents||[];
-  contents.forEach(sec=>{
-    (sec.itemSectionRenderer?.contents||[]).forEach(item=>{
-      const v=item.videoRenderer;
-      if(v&&v.videoId)out.push({id:v.videoId,title:v.title?.runs?.[0]?.text||'Видео',uploader:v.ownerText?.runs?.[0]?.text||'TukTub',thumbnail:v.thumbnail?.thumbnails?.slice(-1)?.[0]?.url||thumbUrl(v.videoId)});
-    });
-  });
-  return out;
-}
-async function loadRealFeed(query){
-  const visitorData=await getVisitorData();
-  const q=query||'популярное 2026';
-  const data=await workerFetch('https://www.youtube.com/youtubei/v1/search?prettyPrint=false',{
-    context:{client:{clientName:'ANDROID',clientVersion:'20.10.38',osName:'Android',osVersion:'11',hl:'ru',gl:'RU',...(visitorData?{visitorData}:{})}},
-    query:q,params:'EgIQAQ%3D%3D'
-  },5000);
-  if(data){const list=parseSearchResponse(data);if(list.length)return list;}
-  for(const base of PIPED){
-    const d=await workerFetch(base+'/search?q='+encodeURIComponent(q)+'&filter=videos',null,4000);
-    if(d){const items=Array.isArray(d)?d:(d.items||[]);const parsed=items.map(v=>({id:v.url?(v.url.includes('v=')?v.url.split('v=')[1]:v.url.split('/').pop()):v.videoId,title:v.title||'Видео',uploader:v.uploaderName||'TukTub',thumbnail:v.thumbnail||thumbUrl(v.videoId)})).filter(v=>v.id);if(parsed.length)return parsed;}
-  }
-  for(const base of INV){
-    const d=await workerFetch(base+'/api/v1/search?q='+encodeURIComponent(q)+'&type=video',null,4000);
-    if(Array.isArray(d)&&d.length){return d.map(v=>({id:v.videoId,title:v.title||'Видео',uploader:v.author||'TukTub',thumbnail:(v.videoThumbnails&&v.videoThumbnails[0]&&v.videoThumbnails[0].url)||thumbUrl(v.videoId)})).filter(v=>v.id);}
-  }
-  return [];
-}
-async function loadHomeFeed(){
-  document.getElementById('homeGrid').innerHTML='<div class="loading">Загружаем видео...</div>';
-  const real=await loadRealFeed('популярное 2026');
-  renderVideoCards(real.length?real:CATALOG,'homeGrid');
-}
-function filterCatalog(cat,chipEl){
-  if(chipEl)document.querySelectorAll('#chips .chip').forEach(c=>c.classList.remove('active')),chipEl.classList.add('active');
-  if(cat==='all'){loadHomeFeed();return;}
-  renderVideoCards(CATALOG.filter(v=>v.category===cat),'homeGrid');
-}
-async function doSearch(){
-  const q=document.getElementById('searchInput').value.trim();
-  if(!q)return loadHomeFeed();
-  const m=q.match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([A-Za-z0-9_-]{11})/);
-  if(m){const id=m[1];videoCache[id]=videoCache[id]||{id,title:'Видео по ссылке',uploader:'TukTub',thumbnail:thumbUrl(id)};return playVideo(id);}
-  if(/^[A-Za-z0-9_-]{11}$/.test(q)){videoCache[q]=videoCache[q]||{id:q,title:'Видео по ссылке',uploader:'TukTub',thumbnail:thumbUrl(q)};return playVideo(q);}
-  document.getElementById('homeGrid').innerHTML='<div class="loading">Ищем...</div>';
-  const real=await loadRealFeed(q);
-  const local=CATALOG.filter(v=>(v.title+' '+v.uploader).toLowerCase().includes(q.toLowerCase()));
-  renderVideoCards(real.length?real:(local.length?local:CATALOG),'homeGrid');
-}
-
-/* ===== ПОТОКИ ===== */
-async function getStreams(videoId){
-  const visitorData=await getVisitorData();
-  const candidates=[];
-  const add=(rawUrl,quality,priority,type='muxed',audioRaw=null)=>{
-    if(!rawUrl||!rawUrl.startsWith('http'))return;
-    candidates.push({url:px(rawUrl),quality,priority,type,audioUrl:audioRaw?px(audioRaw):null});
-  };
-  const clients=[
-    {clientName:'ANDROID',clientVersion:'20.10.38',osName:'Android',osVersion:'11'},
-    {clientName:'IOS',clientVersion:'19.45.4',deviceMake:'Apple',deviceModel:'iPhone16,2',osName:'iOS',osVersion:'18.1.0.22B83'},
-    {clientName:'TVHTML5_SIMPLY_EMBEDDED_PLAYER',clientVersion:'2.0'},
-    {clientName:'ANDROID_VR',clientVersion:'1.60.19',deviceMake:'Oculus',deviceModel:'Quest 3',androidSdkVersion:32,osName:'Android',osVersion:'12'}
-  ];
-  for(const c of clients){
-    const data=await workerFetch('https://www.youtube.com/youtubei/v1/player?prettyPrint=false',{
-      context:{client:{...c,hl:'ru',gl:'RU',...(visitorData?{visitorData}:{})}},
-      videoId,contentCheckOk:true,racyCheckOk:true
-    },5000);
-    if(!data||data.playabilityStatus?.status!=='OK')continue;
-    enrichInfoFromPlayer(videoId,data);
-    const muxed=(data.streamingData?.formatStreams||[]).filter(f=>f.url&&f.mimeType&&f.mimeType.includes('mp4'));
-    if(muxed.length){
-      muxed.sort((a,b)=>(parseInt(b.qualityLabel)||0)-(parseInt(a.qualityLabel)||0));
-      muxed.forEach(f=>add(f.url,(f.qualityLabel||'360p')+' (со звуком)',1,'muxed'));
-      break;
-    }
-    const vids=(data.streamingData?.adaptiveFormats||[]).filter(f=>f.url&&f.mimeType&&f.mimeType.startsWith('video/mp4'));
-    const auds=(data.streamingData?.adaptiveFormats||[]).filter(f=>f.url&&f.mimeType&&f.mimeType.startsWith('audio/mp4'));
-    if(vids.length&&auds.length){
-      const filtered=vids.filter(v=>{const h=parseInt(v.qualityLabel)||0;return h<=720&&h>0;});
-      const pick=(filtered.length?filtered:vids).sort((a,b)=>(parseInt(b.qualityLabel)||b.height||0)-(parseInt(a.qualityLabel)||a.height||0));
-      auds.sort((a,b)=>(b.bitrate||0)-(a.bitrate||0));
-      const audio=auds[0];
-      pick.slice(0,2).forEach(v=>add(v.url,(v.qualityLabel||'360p')+' (DASH)',2,'dash',audio.url));
-      break;
-    }
-  }
-  if(!candidates.length){
-    for(const base of PIPED){
-      const d=await workerFetch(base+'/streams/'+videoId,null,3500);
-      if(d&&d.videoStreams){d.videoStreams.filter(s=>s.url&&s.mimeType&&s.mimeType.includes('mp4')&&!s.videoOnly).forEach(s=>add(s.url,(s.quality||'360p')+' (Piped)',3,'muxed'));if(candidates.length)break;}
-    }
-  }
-  if(!candidates.length){
-    for(const base of INV){
-      const d=await workerFetch(base+'/api/v1/videos/'+videoId+'?local=true',null,3500);
-      if(d&&d.formatStreams){d.formatStreams.forEach(s=>{if(s.url&&s.container==='mp4')add(s.url,(s.qualityLabel||'360p')+' (прокси)',3,'muxed');});if(candidates.length)break;}
-    }
-  }
-  candidates.sort((a,b)=>(b.priority||0)-(a.priority||0));
-  const seen=new Set(),unique=[];
-  for(const c of candidates){if(!seen.has(c.url)){seen.add(c.url);unique.push(c);}}
-  return unique;
-}
-
-function clearMedia(){
-  if(syncTimer){clearInterval(syncTimer);syncTimer=null;}
-  if(currentVideoEl){try{currentVideoEl.pause();currentVideoEl.src='';}catch(e){}currentVideoEl=null;}
-  if(currentAudioEl){try{currentAudioEl.pause();currentAudioEl.src='';}catch(e){}currentAudioEl=null;}
-}
-function showTapOverlay(holder,onTap){
-  const old=holder.querySelector('.tap-sound-overlay');if(old)old.remove();
-  const ov=document.createElement('div');
-  ov.className='tap-sound-overlay';
-  ov.style.cssText='position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.45);z-index:10;cursor:pointer';
-  ov.innerHTML='<div style="background:var(--accent);color:#fff;padding:12px 18px;border-radius:14px;font-weight:800;font-size:15px">▶ Нажми для звука</div>';
-  ov.onclick=()=>{ov.remove();onTap();};
-  holder.appendChild(ov);
-}
-function playIframe(id){
-  clearMedia();
-  currentMode='iframe';
-  const mb=document.getElementById('modeBtn');if(mb)mb.innerText='▶ Прямой поток';
-  const holder=document.getElementById('playerHolder');
-  holder.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&rel=0&modestbranding=1" allow="autoplay; encrypted-media; fullscreen" allowfullscreen style="width:100%;height:100%;border:none"></iframe>`;
-}
-function togglePlayerMode(){
-  if(!currentVideo)return;
-  if(currentMode==='iframe'){playVideo(currentVideo.id,'direct');}
-  else {playIframe(currentVideo.id);}
-}
-function retryCurrent(){if(currentVideo)playVideo(currentVideo.id);}
-
-async function playVideo(id,forceMode){
-  const info=videoCache[id]||{id,title:'Видео',uploader:'TukTub',thumbnail:thumbUrl(id)};
-  videoCache[id]=info;ensureStats(info);
-  clearMedia();
-  currentVideo=info;currentStreams=[];currentStreamUrl='';
-  document.getElementById('playerTitle').innerText=info.title;
-  document.getElementById('pillUploader').innerText=info.uploader;
-  document.getElementById('pillAvatar').innerText=(info.uploader||'A')[0].toUpperCase();
-  document.getElementById('qualitySelect').innerHTML='';
-  document.getElementById('downloadBtn').style.display='none';
-  document.getElementById('muteBtn').innerText='🔊 Звук вкл';
-  const holder=document.getElementById('playerHolder');
-  const mb=document.getElementById('modeBtn');
-  document.getElementById('playerScreen').style.display='block';
-  addToHistory(info);updateSaveBtn();updateLikeUI();updatePillSubState();renderPlayerMeta();renderComments(id);
-
-  if(forceMode==='iframe'){holder.innerHTML='';playIframe(id);return;}
-
-  holder.innerHTML='<div class="loading" style="color:#fff">Загружаем видео...</div>';
-  if(mb)mb.innerText='⏹ Встроенный';
-
-  const streams=await Promise.race([getStreams(id),delay(4500)]);
-  currentStreams=streams;
-
-  if(!streams.length){playIframe(id);return;}
-
-  currentMode='direct';
-  if(mb)mb.innerText='⏹ Встроенный';
-  const qs=document.getElementById('qualitySelect');
-  qs.innerHTML=streams.map((s,i)=>`<option value="${i}">${s.quality}</option>`).join('');
-  qs.style.display='inline-block';
-  document.getElementById('downloadBtn').style.display='inline-block';
-
-  function tryStream(i){
-    if(i>=streams.length){playIframe(id);return;}
-    clearMedia();
-    qs.value=i;
-    const opt=streams[i];
-    currentStreamUrl=opt.url;
-    if(opt.type==='dash'){
-      const v=document.createElement('video');
-      v.controls=true;v.autoplay=true;v.playsInline=true;v.preload='auto';v.muted=true;
-      v.setAttribute('playsinline','');v.setAttribute('referrerpolicy','no-referrer');
-      v.src=opt.url;
-      const audio=new Audio();audio.preload='auto';audio.src=opt.audioUrl;
-      currentVideoEl=v;currentAudioEl=audio;
-      holder.innerHTML='';holder.appendChild(v);
-      const start=()=>{try{audio.currentTime=v.currentTime;audio.muted=false;audio.volume=1;audio.play().catch(()=>{});}catch(e){}};
-      v.addEventListener('play',start);
-      v.addEventListener('pause',()=>audio.pause());
-      v.addEventListener('seeking',()=>{try{audio.currentTime=v.currentTime;}catch(e){}});
-      v.addEventListener('ended',()=>audio.pause());
-      syncTimer=setInterval(()=>{if(!v.paused&&Math.abs(audio.currentTime-v.currentTime)>0.35){try{audio.currentTime=v.currentTime;}catch(e){}}},400);
-      const timer=setTimeout(()=>{if(!v.readyState||v.readyState<2){v.src='';tryStream(i+1);}},4000);
-      v.addEventListener('loadeddata',()=>{clearTimeout(timer);v.play().catch(()=>{});start();});
-      v.addEventListener('error',()=>{clearTimeout(timer);tryStream(i+1);});
-    } else {
-      const v=document.createElement('video');
-      v.controls=true;v.autoplay=true;v.playsInline=true;v.preload='auto';v.muted=false;v.volume=1;
-      v.setAttribute('playsinline','');v.setAttribute('referrerpolicy','no-referrer');
-      v.src=opt.url;
-      currentVideoEl=v;
-      holder.innerHTML='';holder.appendChild(v);
-      const timer=setTimeout(()=>{if(!v.readyState||v.readyState<2){v.src='';tryStream(i+1);}},4000);
-      v.addEventListener('loadeddata',()=>{clearTimeout(timer);v.play().then(()=>{}).catch(()=>{showTapOverlay(holder,()=>{v.muted=false;v.play().catch(()=>{});});});});
-      v.addEventListener('error',()=>{clearTimeout(timer);tryStream(i+1);});
-    }
-  }
-  qs.onchange=()=>tryStream(parseInt(qs.value)||0);
-  tryStream(0);
-}
-
-function toggleMute(){
-  if(currentAudioEl){currentAudioEl.muted=!currentAudioEl.muted;document.getElementById('muteBtn').innerText=currentAudioEl.muted?'🔇 Включить звук':'🔊 Звук вкл';}
-  else if(currentVideoEl){currentVideoEl.muted=!currentVideoEl.muted;if(!currentVideoEl.muted)currentVideoEl.play().catch(()=>{});document.getElementById('muteBtn').innerText=currentVideoEl.muted?'🔇 Включить звук':'🔊 Звук вкл';}
-}
-function downloadCurrent(){
-  if(!currentStreamUrl)return alert('В этом режиме скачивание недоступно');
-  const name=(currentVideo.title||'video').replace(/[\\/:*?"<>|]/g,'').slice(0,50)+'.mp4';
-  if(window.AndroidDownloader){window.AndroidDownloader.download(currentStreamUrl,name);alert('Скачивание пошло!');}
-  else window.open(currentStreamUrl,'_blank');
-}
-function closePlayer(){clearMedia();document.getElementById('playerScreen').style.display='none';document.getElementById('playerHolder').innerHTML='';}
-
-/* ===== КОММЕНТАРИИ ===== */
-function commentsKey(id){return 'tuktup_comments_'+id;}
-function loadComments(id){
-  let arr=safeParse(localStorage.getItem(commentsKey(id)),null);
-  if(arr)return arr;
-  arr=generateSeedComments(id);
-  localStorage.setItem(commentsKey(id),JSON.stringify(arr));
-  return arr;
-}
-function saveComments(id,arr){localStorage.setItem(commentsKey(id),JSON.stringify(arr));}
-function generateSeedComments(id){
-  const h=hashStr(id);
-  const names=['Алексей','Мария','Дмитрий','Ольга','Иван','Екатерина','Сергей','Анна','Никита','Полина'];
-  const texts=['Отличное видео! 🔥','Спасибо за контент 👍','Очень полезно, подписался','Круто! Жду продолжение','Это лучшее, что я видел','Звук топ, картинка супер','Пересматриваю уже третий раз','Автор, продолжай в том же духе!'];
-  const n=2+(h%4);
-  const arr=[];
-  for(let i=0;i<n;i++){
-    arr.push({
-      id:'seed_'+h+'_'+i,
-      author:names[(h+i)%names.length],
-      text:texts[(h+i*3)%texts.length],
-      date:Date.now()-(h%10)*86400000-(i*3600000),
-      likes:(h+i)%140,
-      mine:false
-    });
-  }
-  return arr;
-}
-function renderComments(id){
-  const box=document.getElementById('commentsList');if(!box)return;
-  const arr=loadComments(id);
-  document.getElementById('commentsCount').innerText='('+arr.length+')';
-  if(!arr.length){box.innerHTML='<div class="loading">Комментариев пока нет</div>';return;}
-  box.innerHTML=arr.map(c=>`
-    <div class="comment-item">
-      <div class="comment-avatar">${(c.author||'Г')[0].toUpperCase()}</div>
-      <div class="comment-body">
-        <div class="comment-author">${c.author}<span class="comment-date">${timeAgo(c.date)}</span></div>
-        <div class="comment-text">${escapeHtml(c.text)}</div>
-        <div class="comment-actions">
-          <button class="comment-like-btn" onclick="likeComment('${id}','${c.id}')">👍 ${c.likes||0}</button>
-          ${c.mine?`<button class="comment-del-btn" onclick="deleteComment('${id}','${c.id}')">Удалить</button>`:''}
+          <!-- Нижняя часть плеера -->
+          <div class="player-bottom">
+            <div class="time-row" id="timeDisplay">37:45 / 1:00:32</div>
+            <div class="progress-track" onclick="scrubVideo(event)">
+              <div class="progress-fill" id="progressFill" style="width:62%"></div>
+            </div>
+            <div class="player-bottom-row">
+              <div class="actions-left">
+                <button class="action-btn" onclick="likeVideo()">👍 <span id="likeCount">12K</span></button>
+                <button class="action-btn" onclick="showToast('Дизлайк')">👎</button>
+                <button class="action-btn" onclick="showToast('Комментарии')">💬</button>
+                <button class="action-btn" onclick="showToast('Сохранено')">🔖</button>
+                <button class="action-btn" onclick="showToast('Поделиться')">↗</button>
+                <button class="action-btn" onclick="showToast('AI-подсказка')">✨</button>
+                <button class="action-btn" onclick="showToast('Ещё')">•••</button>
+              </div>
+              <div class="other-video-pill" onclick="showView('home')">
+                <span>Другие видео</span>
+                <img src="https://picsum.photos/seed/othervid/120/80" alt="">
+              </div>
+            </div>
+          </div>
         </div>
+      </section>
+
+      <!-- ПРОФИЛЬ -->
+      <section id="view-profile" style="display:none">
+        <div class="profile-header glass">
+          <div class="profile-banner" id="profileBanner" onclick="changeBannerClick()"></div>
+          <div class="profile-info">
+            <div class="avatar-wrap" id="profileAvatar" onclick="changeAvatarClick()">
+              <span id="avatarInitial">T</span>
+              <div class="avatar-edit-badge">+</div>
+            </div>
+            <div style="flex:1;min-width:180px">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                <h2 id="profileNick" contenteditable="true" style="outline:none;border-bottom:1px dashed var(--border);padding-bottom:2px;">TukUser</h2>
+              </div>
+              <div style="color:var(--text-muted);font-size:14px;margin-top:6px">
+                Подписчики:
+                <input type="number" id="subsInput" value="1250" min="0"
+                       style="width:95px;padding:4px 8px;display:inline-block;font-size:14px"
+                       onchange="updateSubscribers(this.value)">
+                <button class="btn" style="padding:4px 10px;font-size:12px;margin-left:6px" onclick="resetSubscribers()">Сбросить</button>
+              </div>
+              <div style="font-size:12px;color:var(--text-muted);margin-top:4px" id="cloudStatus">☁️ Синхронизация с облаком: активно</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="setting-box glass">
+          <h3>Быстрые действия профиля</h3>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn btn-accent" onclick="changeAvatarClick()">🖼 Сменить аватарку</button>
+            <button class="btn" onclick="changeBannerClick()">🏞 Сменить баннер</button>
+            <button class="btn" onclick="openPasswordModal()">🔐 Сменить облачный пароль</button>
+            <button class="btn" onclick="saveCloudData(true)">☁️ Сохранить в БД</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- НАСТРОЙКИ -->
+      <section id="view-settings" style="display:none">
+        <div class="setting-box glass">
+          <h3>🎨 Тема и производительность</h3>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+            <button class="btn" onclick="setTheme('glass')">Стекло (Glass)</button>
+            <button class="btn" onclick="setTheme('dark')">Тёмная</button>
+            <button class="btn" onclick="setTheme('neon')">Неон</button>
+            <button class="btn" onclick="setTheme('light')">Светлая</button>
+          </div>
+          <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-weight:600">
+            <input type="checkbox" id="perfMode" style="width:auto" onchange="togglePerfMode()">
+            ⚡ Режим производительности (отключить размытие стекла)
+          </label>
+        </div>
+
+        <div class="setting-box glass">
+          <h3>🌈 Цвета акцента</h3>
+          <div class="palette-grid">
+            <button class="color-dot" style="background:#ff2a55" onclick="setAccent('#ff2a55')"></button>
+            <button class="color-dot" style="background:#7c3aed" onclick="setAccent('#7c3aed')"></button>
+            <button class="color-dot" style="background:#0ea5e9" onclick="setAccent('#0ea5e9')"></button>
+            <button class="color-dot" style="background:#10b981" onclick="setAccent('#10b981')"></button>
+            <button class="color-dot" style="background:#f59e0b" onclick="setAccent('#f59e0b')"></button>
+            <button class="color-dot" style="background:#ec4899" onclick="setAccent('#ec4899')"></button>
+          </div>
+        </div>
+
+        <div class="setting-box glass">
+          <h3>🏞 Предустановленные баннеры</h3>
+          <div class="presets-row">
+            <img src="https://picsum.photos/seed/banner1/800/300" class="preset-thumb" onclick="setBanner(this.src)">
+            <img src="https://picsum.photos/seed/banner2/800/300" class="preset-thumb" onclick="setBanner(this.src)">
+            <img src="https://picsum.photos/seed/banner3/800/300" class="preset-thumb" onclick="setBanner(this.src)">
+            <img src="https://picsum.photos/seed/banner4/800/300" class="preset-thumb" onclick="setBanner(this.src)">
+            <img src="https://picsum.photos/seed/banner5/800/300" class="preset-thumb" onclick="setBanner(this.src)">
+          </div>
+
+          <h3 style="margin-top:14px">🌌 Предустановленные обои</h3>
+          <div class="presets-row">
+            <img src="https://picsum.photos/seed/wall1/600/900" class="preset-thumb" onclick="setWallpaper(this.src)">
+            <img src="https://picsum.photos/seed/wall2/600/900" class="preset-thumb" onclick="setWallpaper(this.src)">
+            <img src="https://picsum.photos/seed/wall3/600/900" class="preset-thumb" onclick="setWallpaper(this.src)">
+            <img src="https://picsum.photos/seed/wall4/600/900" class="preset-thumb" onclick="setWallpaper(this.src)">
+          </div>
+
+          <button class="btn" onclick="resetWallpaper()">Сбросить обои</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== МЕНЮ ПЛЕЕРА 1 (СКРИНШОТ 1) ==================== -->
+  <div class="sheet" id="playerSheet1">
+    <div class="sheet-handle"></div>
+    <div class="sheet-row" onclick="cycleQuality()">
+      <div class="sheet-row-left"><span class="sheet-icon">🎚</span> Качество</div>
+      <div class="sheet-val"><span id="qualityLabel">1080p60</span> ›</div>
+    </div>
+    <div class="sheet-row" onclick="cycleSpeed()">
+      <div class="sheet-row-left"><span class="sheet-icon">⏱</span> Скорость воспроизв...</div>
+      <div class="sheet-val"><span id="speedLabel">1x</span> ›</div>
+    </div>
+    <div class="sheet-row" onclick="showToast('Субтитры: Русские')">
+      <div class="sheet-row-left"><span class="sheet-icon">CC</span> Субтитры</div>
+    </div>
+    <div class="sheet-row" onclick="toggleScreenLock()">
+      <div class="sheet-row-left"><span class="sheet-icon">🔒</span> Блокировка экрана</div>
+    </div>
+    <div class="sheet-row" onclick="showToast('Режим «В дороге» Premium активен')">
+      <div class="sheet-row-left"><span class="sheet-icon">🎧</span> В дороге</div>
+    </div>
+    <div class="sheet-sub">Premium</div>
+    <div class="sheet-row" onclick="openPlayerSheet2()">
+      <div class="sheet-row-left"><span class="sheet-icon">⚙️</span> Ещё</div>
+      <div class="sheet-val">›</div>
+    </div>
+  </div>
+
+  <!-- ==================== МЕНЮ ПЛЕЕРА 2 (СКРИНШОТ 2) ==================== -->
+  <div class="sheet" id="playerSheet2">
+    <div class="sheet-handle"></div>
+    <div class="sheet-row" onclick="togglePlayerOption('loop', this)">
+      <div class="sheet-row-left"><span class="sheet-icon">🔁</span> Повтор воспроизведения</div>
+      <div class="toggle" data-opt="loop"></div>
+    </div>
+    <div class="sheet-row" onclick="togglePlayerOption('ambient', this)">
+      <div class="sheet-row-left"><span class="sheet-icon">💡</span> Фоновая подсветка</div>
+      <div class="toggle on" data-opt="ambient"></div>
+    </div>
+    <div class="sheet-row" onclick="togglePlayerOption('constVol', this)">
+      <div class="sheet-row-left"><span class="sheet-icon">🔊</span> Постоянный уровень громкости</div>
+      <div class="toggle on" data-opt="constVol"></div>
+    </div>
+    <div class="sheet-row" onclick="cycleAutoOff()">
+      <div class="sheet-row-left"><span class="sheet-icon">🌙</span> Автовыключение</div>
+      <div class="sheet-val"><span id="autoOffLabel">Отключено</span> ›</div>
+    </div>
+    <div class="sheet-row" onclick="showToast('VR-режим: подключите шлем')">
+      <div class="sheet-row-left"><span class="sheet-icon">🥽</span> Смотреть в VR-режиме</div>
+    </div>
+    <div class="sheet-divider"></div>
+    <div class="sheet-row" onclick="openPlayerSheet1()">
+      <div class="sheet-row-left"><span class="sheet-icon">❓</span> Справка и отзывы</div>
+    </div>
+  </div>
+
+  <!-- ==================== МОДАЛКА АВТОРИЗАЦИИ (ОБЛАЧНЫЙ ПАРОЛЬ) ==================== -->
+  <div class="modal-overlay" id="authModal">
+    <div class="modal-box glass">
+      <h2>☁️ Облачный аккаунт TukTub</h2>
+      <div class="field">
+        <label>Никнейм</label>
+        <input type="text" id="authNick" placeholder="Ваш ник">
       </div>
-    </div>`).join('');
-}
-function escapeHtml(s){return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));}
-function submitComment(){
-  if(!currentVideo)return;
-  const inp=document.getElementById('commentInput');
-  const text=inp.value.trim();
-  if(!text)return;
-  const u=getUser();
-  const author=u?(u.displayName||u.username):'Гость';
-  const arr=loadComments(currentVideo.id);
-  arr.unshift({id:'c_'+Date.now(),author,text,date:Date.now(),likes:0,mine:true});
-  saveComments(currentVideo.id,arr);
-  inp.value='';
-  renderComments(currentVideo.id);
-}
-function likeComment(videoId,commentId){
-  const arr=loadComments(videoId);
-  const c=arr.find(x=>x.id===commentId);
-  if(c){c.likes=(c.likes||0)+1;saveComments(videoId,arr);renderComments(videoId);}
-}
-function deleteComment(videoId,commentId){
-  let arr=loadComments(videoId);
-  arr=arr.filter(x=>x.id!==commentId);
-  saveComments(videoId,arr);
-  renderComments(videoId);
-}
+      <div class="field">
+        <label>Пароль</label>
+        <input type="password" id="authPass" placeholder="••••••••">
+      </div>
+      <div style="display:flex;gap:8px;margin-top:14px">
+        <button class="btn btn-accent" style="flex:1" onclick="loginOrRegister()">Войти / Создать</button>
+        <button class="btn" onclick="closeAuthModal()">Отмена</button>
+      </div>
+    </div>
+  </div>
 
-/* ===== ЛАЙКИ / СОХРАНЁННЫЕ / ИСТОРИЯ / ПОДПИСКИ ===== */
-function toggleSaveCurrent(){
-  if(!currentVideo)return;
-  let saved=safeParse(localStorage.getItem('tuktup_saved'),[]);
-  if(saved.some(s=>s.id===currentVideo.id))saved=saved.filter(s=>s.id!==currentVideo.id);
-  else saved.unshift(currentVideo);
-  localStorage.setItem('tuktup_saved',JSON.stringify(saved));
-  updateSaveBtn();syncUserUI();
-}
-function updateSaveBtn(){
-  const btn=document.getElementById('saveBtn');if(!currentVideo)return;
-  const saved=safeParse(localStorage.getItem('tuktup_saved'),[]);
-  const exists=saved.some(s=>s.id===currentVideo.id);
-  btn.innerText=exists?'✅ Сохранено':'⭐ Сохранить';
-  btn.classList.toggle('saved',exists);
-}
-function rateCurrent(val){
-  if(!requireAccount('ставить лайки'))return;
-  if(!currentVideo)return;
-  const likes=safeParse(localStorage.getItem('tuktup_likes'),{});
-  likes[currentVideo.id]=(likes[currentVideo.id]===val)?0:val;
-  localStorage.setItem('tuktup_likes',JSON.stringify(likes));
-  updateLikeUI();
-}
-function updateLikeUI(){
-  if(!currentVideo)return;
-  const likes=safeParse(localStorage.getItem('tuktup_likes'),{});
-  const v=likes[currentVideo.id]||0;
-  document.getElementById('likeBtn').classList.toggle('liked',v===1);
-  document.getElementById('dislikeBtn').classList.toggle('disliked',v===-1);
-}
-function getSubs(){return safeParse(localStorage.getItem('tuktup_subs'),[]);}
-function isSubscribed(u){return getSubs().includes(u);}
-function toggleSub(u){
-  if(!requireAccount('подписываться'))return;
-  if(!u)return;
-  let subs=getSubs();
-  if(subs.includes(u))subs=subs.filter(s=>s!==u);else subs.unshift(u);
-  localStorage.setItem('tuktup_subs',JSON.stringify(subs));
-  updatePillSubState();if(currentChannel===u)updateChannelSubBtn();
-  syncUserUI();renderSubs();
-}
-function updatePillSubState(){if(!currentVideo)return;document.getElementById('pillSubState').innerText=isSubscribed(currentVideo.uploader)?'✓ Подписан':'';}
-function toggleSubCurrent(){if(currentChannel)toggleSub(currentChannel);}
-function updateChannelSubBtn(){const btn=document.getElementById('subBtn');if(!btn||!currentChannel)return;btn.innerText=isSubscribed(currentChannel)?'✓ Вы подписаны':'Подписаться';}
-function renderSubs(){
-  const box=document.getElementById('subsList');const subs=getSubs();
-  if(!subs.length){box.innerHTML='<div class="loading">Ты пока ни на кого не подписан</div>';return;}
-  box.innerHTML=subs.map(n=>`<div class="list-item" onclick="openChannel('${n.replace(/'/g,"\\'")}')"><div style="width:50px;height:50px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:bold;color:#fff">${n[0].toUpperCase()}</div><div class="list-info"><div class="title">${n}</div></div></div>`).join('');
-}
-function renderSaved(){
-  const list=document.getElementById('savedList');
-  const saved=safeParse(localStorage.getItem('tuktup_saved'),[]);
-  if(!saved.length){list.innerHTML='<div class="loading">Пусто</div>';return;}
-  saved.forEach(s=>videoCache[s.id]=s);
-  list.innerHTML=saved.map(s=>`<div class="list-item"><img src="${s.thumbnail||thumbUrl(s.id)}" onclick="playVideo('${s.id}')"><div class="list-info" onclick="playVideo('${s.id}')"><div class="title">${s.title}</div><div class="sub">${s.uploader}</div></div><button class="delete-btn" onclick="removeSaved('${s.id}')">✕</button></div>`).join('');
-}
-function removeSaved(id){let saved=safeParse(localStorage.getItem('tuktup_saved'),[]);saved=saved.filter(s=>s.id!==id);localStorage.setItem('tuktup_saved',JSON.stringify(saved));renderSaved();syncUserUI();}
-function addToHistory(info){
-  let hist=safeParse(localStorage.getItem('tuktup_history'),[]);
-  hist=hist.filter(h=>h.id!==info.id);hist.unshift(info);
-  if(hist.length>40)hist=hist.slice(0,40);
-  localStorage.setItem('tuktup_history',JSON.stringify(hist));syncUserUI();
-}
-function renderHistory(){
-  const list=document.getElementById('historyList');
-  const hist=safeParse(localStorage.getItem('tuktup_history'),[]);
-  if(!hist.length){list.innerHTML='<div class="loading">Пусто</div>';return;}
-  hist.forEach(h=>videoCache[h.id]=h);
-  list.innerHTML=hist.map(h=>`<div class="history-row" onclick="playVideo('${h.id}')"><div>${h.title}</div><span>${h.uploader}</span><button class="delete-btn" onclick="event.stopPropagation();removeHistory('${h.id}')">✕</button></div>`).join('');
-}
-function removeHistory(id){let hist=safeParse(localStorage.getItem('tuktup_history'),[]);hist=hist.filter(h=>h.id!==id);localStorage.setItem('tuktup_history',JSON.stringify(hist));renderHistory();syncUserUI();}
-function clearHistory(){localStorage.removeItem('tuktup_history');renderHistory();syncUserUI();}
+  <!-- ==================== МОДАЛКА СМЕНЫ ПАРОЛЯ ==================== -->
+  <div class="modal-overlay" id="passwordModal">
+    <div class="modal-box glass">
+      <h2>🔐 Смена облачного пароля</h2>
+      <div class="field">
+        <label>Старый пароль</label>
+        <input type="password" id="oldPass" placeholder="Старый пароль">
+      </div>
+      <div class="field">
+        <label>Новый пароль</label>
+        <input type="password" id="newPass" placeholder="Новый пароль">
+      </div>
+      <div style="display:flex;gap:8px;margin-top:14px">
+        <button class="btn btn-accent" style="flex:1" onclick="saveNewPassword()">Сохранить</button>
+        <button class="btn" onclick="document.getElementById('passwordModal').classList.remove('open')">Отмена</button>
+      </div>
+    </div>
+  </div>
 
-/* ===== SHORTS ===== */
-async function loadShorts(){
-  const box=document.getElementById('shortsList');
-  box.innerHTML='<div class="loading" style="color:#fff">Загружаем Shorts...</div>';
-  let items=await loadRealFeed('shorts');
-  if(!items.length)items=CATALOG.filter(v=>v.category==='shorts');
-  if(!items.length){box.innerHTML='<div class="loading" style="color:#fff">Нет Shorts</div>';return;}
-  box.innerHTML=items.slice(0,12).map(v=>`<div class="short-card" id="short-${v.id}"><img src="${v.thumbnail||thumbUrl(v.id)}" onclick="loadShortInline('${v.id}')"><div class="short-play-btn" onclick="loadShortInline('${v.id}')">▶</div><div class="short-overlay"><div class="title" onclick="playVideo('${v.id}')">${v.title}</div><div class="sub">${v.uploader}</div></div></div>`).join('');
-}
-async function loadShortInline(id){
-  const card=document.getElementById('short-'+id);if(!card)return;
-  clearMedia();
-  card.innerHTML='<div class="loading" style="color:#fff;position:absolute;inset:0;display:flex;align-items:center;justify-content:center">Загружаем...</div>';
-  const streams=await Promise.race([getStreams(id),delay(4000)]);
-  const info=videoCache[id]||{id,title:'Shorts',uploader:'Автор'};
-  addToHistory(info);
-  if(streams.length&&streams[0].type==='muxed'){
-    const v=document.createElement('video');
-    v.controls=true;v.autoplay=true;v.loop=true;v.playsInline=true;v.preload='auto';v.muted=false;v.volume=1;
-    v.setAttribute('playsinline','');v.setAttribute('referrerpolicy','no-referrer');
-    v.src=streams[0].url;
-    card.innerHTML='';card.appendChild(v);
-    currentVideoEl=v;
-    v.addEventListener('loadeddata',()=>v.play().catch(()=>{}));
-    const ov=document.createElement('div');ov.className='short-overlay';
-    ov.innerHTML=`<div class="title" onclick="playVideo('${id}')">${info.title}</div><div class="sub">${info.uploader}</div>`;
-    card.appendChild(ov);
-  } else {
-    card.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&loop=1&playlist=${id}&controls=0&modestbranding=1&rel=0" allow="autoplay; encrypted-media; fullscreen" allowfullscreen style="width:100%;height:100%;border:none"></iframe><div class="short-overlay"><div class="title" onclick="playVideo('${id}')">${info.title}</div><div class="sub">${info.uploader}</div></div>`;
-  }
-}
+  <div class="toast" id="toast"></div>
 
-/* ===== КАНАЛ ===== */
-function openChannelByVideo(id){const info=videoCache[id];if(info)openChannel(info.uploader);}
-function openChannelFromPlayer(){if(currentVideo)openChannel(currentVideo.uploader);}
-async function openChannel(uploader){
-  if(!requireAccount('открывать каналы'))return;
-  if(!uploader)return;
-  currentChannel=uploader;
-  document.getElementById('channelName').innerText=uploader;
-  document.getElementById('channelSub').innerText='Канал в TukTub';
-  document.getElementById('channelAvatar').innerText=uploader[0].toUpperCase();
-  document.getElementById('channelVideos').innerHTML='<div class="loading">Загружаем...</div>';
-  const cb=document.getElementById('channelBanner');
-  applyBannerTo(cb,'violet');
-  document.getElementById('channelScreen').style.display='block';
-  updateChannelSubBtn();
-  const real=await loadRealFeed(uploader);
-  const local=CATALOG.filter(v=>v.uploader===uploader);
-  renderVideoCards(real.length?real:(local.length?local:CATALOG.slice(0,12)),'channelVideos');
-}
-function closeChannel(){document.getElementById('channelScreen').style.display='none';currentChannel='';}
+  <script>
+    /* ==================== БАЗА ДАННЫХ ОБЛАКА (localStorage) ==================== */
+    const CLOUD_KEY = 'tuktup_cloud_db';
 
-/* ===== ЛОКАЛЬНЫЕ ВИДЕО ===== */
-function openDB(){return new Promise((res,rej)=>{const req=indexedDB.open('TukTubDB',1);req.onupgradeneeded=()=>req.result.createObjectStore('videos',{keyPath:'id'});req.onsuccess=()=>res(req.result);req.onerror=()=>rej(req.error);});}
-async function countLocalVideos(cb){
-  try{const db=await openDB();const req=db.transaction('videos','readonly').objectStore('videos').getAll();req.onsuccess=()=>cb(req.result.length);req.onerror=()=>cb(0);}
-  catch(e){cb(0);}
-}
-async function uploadLocalVideo(event){
-  const file=event.target.files[0];if(!file)return;
-  const db=await openDB();
-  const tx=db.transaction('videos','readwrite');
-  const id='local-'+Date.now();
-  tx.objectStore('videos').put({id,name:file.name,blob:file});
-  tx.oncomplete=()=>{alert('Видео сохранено локально!');showLocalVideos();};
-}
-async function showLocalVideos(){
-  showScreen('home');
-  const db=await openDB();
-  const req=db.transaction('videos','readonly').objectStore('videos').getAll();
-  req.onsuccess=()=>{
-    const list=req.result;
-    const grid=document.getElementById('homeGrid');
-    if(!list.length){grid.innerHTML='<div class="loading">Локальных видео нет</div>';return;}
-    grid.innerHTML=list.map(v=>{
-      const url=URL.createObjectURL(v.blob);
-      return `<div class="card"><div class="thumb-wrap" onclick="playLocal('${url}')"><div class="loading">▶</div></div><div class="info"><div class="title">${v.name}</div></div></div>`;
-    }).join('');
-  };
-}
-async function loadProfileVideos(){
-  try{
-    const db=await openDB();
-    const req=db.transaction('videos','readonly').objectStore('videos').getAll();
-    req.onsuccess=()=>{
-      const list=req.result;
-      const box=document.getElementById('profileVideos');
-      if(!box)return;
-      if(!list.length){box.innerHTML='<div class="loading">Локальных видео нет</div>';return;}
-      box.innerHTML=list.map(v=>{
-        const url=URL.createObjectURL(v.blob);
-        return `<div class="card"><div class="thumb-wrap" onclick="playLocal('${url}')"><div class="loading">▶</div></div><div class="info"><div class="title">${v.name}</div></div></div>`;
-      }).join('');
+    function getDB() {
+      const raw = localStorage.getItem(CLOUD_KEY);
+      if (raw) {
+        try { return JSON.parse(raw); } catch (e) {}
+      }
+      return {
+        currentUser: null,
+        users: {
+          default: { pass: '1234', nick: 'TukUser', subs: 1250 }
+        }
+      };
+    }
+
+    function setDB(db) {
+      localStorage.setItem(CLOUD_KEY, JSON.stringify(db));
+    }
+
+    let state = {
+      theme: localStorage.getItem('tuktup_theme') || 'glass',
+      accent: localStorage.getItem('tuktup_accent') || '#ff2a55',
+      perf: localStorage.getItem('tuktup_perf') === '1',
+      avatar: localStorage.getItem('tuktup_avatar') || '',
+      banner: localStorage.getItem('tuktup_banner') || 'https://picsum.photos/seed/banner1/800/300',
+      wallpaper: localStorage.getItem('tuktup_wallpaper') || '',
+      subs: Number(localStorage.getItem('tuktup_subs') || 1250),
+      quality: '1080p60',
+      speedIdx: 0,
+      autoOffIdx: 0,
+      locked: false
     };
-  }catch(e){}
-}
-function playLocal(url){
-  clearMedia();
-  document.getElementById('playerScreen').style.display='block';
-  const holder=document.getElementById('playerHolder');
-  holder.innerHTML=`<video controls autoplay playsinline src="${url}"></video>`;
-  currentVideoEl=holder.querySelector('video');
-  currentVideoEl.muted=false;currentVideoEl.volume=1;
-  document.getElementById('playerTitle').innerText='Локальное видео';
-  document.getElementById('playerMeta').innerText='Локальный файл';
-  currentVideo={id:'local_'+Date.now(),title:'Локальное видео',uploader:(getUser()&&getUser().displayName)||'Я',views:0,likes:0,dislikes:0,publishDate:new Date().toISOString().slice(0,10)};
-  currentStreamUrl=url;
-  renderComments(currentVideo.id);
-}
 
-/* ===== СТАРТ ===== */
-(function init(){
-  applyThemeSetting();
-  applyFontSetting();
-  applyTheme();
-  renderFontRow();
-  renderBannerGrid();
-  renderWallpaperGrid();
-  renderThemeRow();
-  applyProfileBanner();
-  applyWallpaper();
+    const speeds = [1, 1.25, 1.5, 2, 0.75];
+    const qualities = ['1080p60', '720p60', '480p', '360p', '2160p HDR'];
+    const autoOffs = ['Отключено', '15 минут', '30 минут', '1 час'];
+    const sampleVideos = [
+      { id: 1, title: 'ВЫЖИТЬ 48 ЧАСОВ в СОЛО у РАКЕТНОЙ ШАХТЫ на ОФ', author: '@solomind1', views: '148K', seed: 'rustgame' },
+      { id: 2, title: 'ТОП-10 ЛУЧШИХ СБОРОК ОРУЖИЯ 2025', author: '@tukcraft', views: '89K', seed: 'weapons' },
+      { id: 3, title: 'Обзор новой базы у реки — секреты обороны', author: '@basepro', views: '42K', seed: 'base' },
+      { id: 4, title: 'Ночной рейд на монумент: полный разнос', author: '@nightraid', views: '210K', seed: 'night' },
+      { id: 5, title: 'Как быстро развиться с нуля в соло', author: '@solomind1', views: '67K', seed: 'solo' },
+      { id: 6, title: 'Стрим: 12 часов выживания на официальном сервере', author: '@livehub', views: '33K', seed: 'stream' }
+    ];
 
-  setTimeout(()=>{
-    const sp=document.getElementById('splash');
-    if(sp){sp.classList.add('hide');setTimeout(()=>sp.remove(),700);}
-    const user=getUser();
-    if(user){enterApp();}
-    else{document.getElementById('authScreen').style.display='flex';showSavedLoginIfExists();}
-  },1800);
-})();
-</script>
+    /* ==================== ИНИЦИАЛИЗАЦИЯ ==================== */
+    function init() {
+      applyTheme(state.theme);
+      setAccent(state.accent, false);
+      if (state.perf) {
+        document.documentElement.classList.add('perf-mode');
+        document.getElementById('perfMode').checked = true;
+      }
+      if (state.banner) {
+        document.getElementById('profileBanner').style.backgroundImage = `url(${state.banner})`;
+      }
+      if (state.wallpaper) {
+        document.body.style.backgroundImage = `url(${state.wallpaper})`;
+      }
+      renderAvatar();
+      document.getElementById('subsInput').value = state.subs;
+      renderVideos(sampleVideos);
+      loadCurrentUserIntoUI();
+    }
+
+    function renderVideos(list) {
+      const grid = document.getElementById('videoGrid');
+      grid.innerHTML = list.map(v => `
+        <div class="card glass" onclick="openVideo(${v.id})">
+          <img class="thumb" src="https://picsum.photos/seed/${v.seed}/600/340" alt="">
+          <div class="card-body">
+            <div class="card-title">${v.title}</div>
+            <div class="card-meta">${v.author} • ${v.views} просмотров</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function filterVideos() {
+      const q = document.getElementById('searchInput').value.toLowerCase().trim();
+      const filtered = sampleVideos.filter(v => v.title.toLowerCase().includes(q) || v.author.toLowerCase().includes(q));
+      renderVideos(filtered);
+    }
+
+    /* ==================== НАВИГАЦИЯ ==================== */
+    function showView(name) {
+      ['home', 'watch', 'profile', 'settings'].forEach(v => {
+        document.getElementById('view-' + v).style.display = (v === name) ? (v === 'watch' ? 'flex' : 'block') : 'none';
+      });
+      document.querySelectorAll('.nav-item').forEach(el => {
+        el.classList.toggle('active', el.dataset.view === name);
+      });
+      if (name !== 'watch') closeAllSheets();
+    }
+
+    function openVideo(id) {
+      const v = sampleVideos.find(x => x.id === id) || sampleVideos[0];
+      document.querySelector('.player-title').textContent = v.title;
+      document.querySelector('.player-author').textContent = v.author;
+      showView('watch');
+      const vid = document.getElementById('mainVideo');
+      vid.play().catch(() => {});
+      document.getElementById('playPauseBtn').textContent = '⏸';
+    }
+
+    /* ==================== ТЕМЫ, ЦВЕТА, БАННЕРЫ, ОБОИ ==================== */
+    function setTheme(theme) {
+      state.theme = theme;
+      applyTheme(theme);
+      localStorage.setItem('tuktup_theme', theme);
+      saveCloudData();
+      showToast('Тема изменена: ' + theme);
+    }
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+    }
+
+    function togglePerfMode() {
+      state.perf = document.getElementById('perfMode').checked;
+      document.documentElement.classList.toggle('perf-mode', state.perf);
+      localStorage.setItem('tuktup_perf', state.perf ? '1' : '0');
+      showToast(state.perf ? '⚡ Режим производительности включён' : 'Размытие стекла включено');
+    }
+
+    function setAccent(color, notify = true) {
+      state.accent = color;
+      document.documentElement.style.setProperty('--accent', color);
+      localStorage.setItem('tuktup_accent', color);
+      saveCloudData();
+      if (notify) showToast('Цвет акцента обновлён');
+    }
+
+    function setBanner(src) {
+      state.banner = src;
+      document.getElementById('profileBanner').style.backgroundImage = `url(${src})`;
+      localStorage.setItem('tuktup_banner', src);
+      saveCloudData();
+      showToast('Баннер обновлён');
+    }
+
+    function changeBannerClick() {
+      const input = document.createElement('input');
+      input.type = 'file';
+      input.accept = 'image/*';
+      input.onchange = e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const r = new FileReader();
+        r.onload = () => setBanner(r.result);
+        r.readAsDataURL(file);
+      };
+      input.click();
+    }
+
+    function setWallpaper(src) {
+      state.wallpaper = src;
+      document.body.style.backgroundImage = `url(${src})`;
+      localStorage.setItem('tuktup_wallpaper', src);
+      saveCloudData();
+      showToast('Обои установлены');
+    }
+
+    function resetWallpaper() {
+      state.wallpaper = '';
+      document.body.style.backgroundImage = '';
+      localStorage.removeItem('tuktup_wallpaper');
+      saveCloudData();
+      showToast('Обои сброшены');
+    }
+
+    /* ==================== АВАТАРКА И ПОДПИСЧИКИ ==================== */
+    function changeAvatarClick() {
+      const input = document.createElement('input');
+      input.type = 'file';
+      input.accept = 'image/*';
+      input.onchange = e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const r = new FileReader();
+        r.onload = () => {
+          state.avatar = r.result;
+          localStorage.setItem('tuktup_avatar', r.result);
+          renderAvatar();
+          saveCloudData();
+          showToast('Аватарка обновлена');
+        };
+        r.readAsDataURL(file);
+      };
+      input.click();
+    }
+
+    function renderAvatar() {
+      const nick = document.getElementById('profileNick').textContent.trim() || 'T';
+      const init = nick[0].toUpperCase();
+      const html = state.avatar
+        ? `<img src="${state.avatar}" alt="">`
+        : `<span>${init}</span>`;
+
+      document.getElementById('profileAvatar').innerHTML = html +
+        `<div class="avatar-edit-badge">+</div>`;
+      document.getElementById('topAvatar').innerHTML = state.avatar
+        ? `<img src="${state.avatar}" alt="">`
+        : `<span>${init}</span>`;
+    }
+
+    function updateSubscribers(val) {
+      state.subs = Math.max(0, parseInt(val || 0, 10));
+      localStorage.setItem('tuktup_subs', state.subs);
+      saveCloudData();
+      showToast('Подписчики обновлены: ' + state.subs);
+    }
+
+    function resetSubscribers() {
+      state.subs = 0;
+      document.getElementById('subsInput').value = 0;
+      localStorage.setItem('tuktup_subs', 0);
+      saveCloudData();
+      showToast('Счётчик подписчиков сброшен');
+    }
+
+    /* ==================== ПЛЕЕР И НАСТРОЙКИ (СКРИНШОТЫ) ==================== */
+    function togglePlay() {
+      const vid = document.getElementById('mainVideo');
+      const btn = document.getElementById('playPauseBtn');
+      if (vid.paused) {
+        vid.play();
+        btn.textContent = '⏸';
+      } else {
+        vid.pause();
+        btn.textContent = '▶';
+      }
+    }
+
+    function seekVideo(sec) {
+      const vid = document.getElementById('mainVideo');
+      vid.currentTime = Math.max(0, vid.currentTime + sec);
+    }
+
+    function scrubVideo(e) {
+      const track = e.currentTarget;
+      const pct = e.offsetX / track.clientWidth;
+      document.getElementById('progressFill').style.width = (pct * 100) + '%';
+    }
+
+    function likeVideo() {
+      const el = document.getElementById('likeCount');
+      el.textContent = el.textContent === '12K' ? '12.1K' : '12K';
+      showToast('Лайк поставлен');
+    }
+
+    function openPlayerSheet1() {
+      closeAllSheets();
+      document.getElementById('playerSheet1').classList.add('open');
+    }
+
+    function openPlayerSheet2() {
+      closeAllSheets();
+      document.getElementById('playerSheet2').classList.add('open');
+    }
+
+    function closeAllSheets() {
+      document.querySelectorAll('.sheet').forEach(s => s.classList.remove('open'));
+    }
+
+    function cycleQuality() {
+      const idx = (qualities.indexOf(state.quality) + 1) % qualities.length;
+      state.quality = qualities[idx];
+      document.getElementById('qualityLabel').textContent = state.quality;
+      showToast('Качество: ' + state.quality);
+    }
+
+    function cycleSpeed() {
+      state.speedIdx = (state.speedIdx + 1) % speeds.length;
+      const sp = speeds[state.speedIdx];
+      document.getElementById('speedLabel').textContent = sp + 'x';
+      document.getElementById('mainVideo').playbackRate = sp;
+      showToast('Скорость: ' + sp + 'x');
+    }
+
+    function cycleAutoOff() {
+      state.autoOffIdx = (state.autoOffIdx + 1) % autoOffs.length;
+      document.getElementById('autoOffLabel').textContent = autoOffs[state.autoOffIdx];
+      showToast('Автовыключение: ' + autoOffs[state.autoOffIdx]);
+    }
+
+    function togglePlayerOption(opt, rowEl) {
+      const tog = rowEl.querySelector('.toggle');
+      tog.classList.toggle('on');
+      const isOn = tog.classList.contains('on');
+
+      if (opt === 'loop') {
+        document.getElementById('mainVideo').loop = isOn;
+      }
+      if (opt === 'ambient') {
+        document.getElementById('playerBox').classList.toggle('ambient-on', isOn);
+      }
+      if (opt === 'constVol') {
+        document.getElementById('mainVideo').volume = isOn ? 0.8 : 1;
+      }
+      showToast((isOn ? 'Включено: ' : 'Выключено: ') + opt);
+    }
+
+    function toggleScreenLock() {
+      state.locked = !state.locked;
+      closeAllSheets();
+      showToast(state.locked ? '🔒 Экран заблокирован от случайных нажатий' : '🔓 Экран разблокирован');
+    }
+
+    /* ==================== ОБЛАЧНАЯ АВТОРИЗАЦИЯ И ПАРОЛЬ ==================== */
+    function openAuthModal() {
+      const db = getDB();
+      if (db.currentUser) {
+        if (confirm('Выйти из облачного аккаунта?')) {
+          db.currentUser = null;
+          setDB(db);
+          document.getElementById('authBtn').textContent = 'Войти';
+          showToast('Вы вышли из аккаунта');
+        }
+        return;
+      }
+      document.getElementById('authModal').classList.add('open');
+    }
+
+    function closeAuthModal() {
+      document.getElementById('authModal').classList.remove('open');
+    }
+
+    function loginOrRegister() {
+      const nick = document.getElementById('authNick').value.trim();
+      const pass = document.getElementById('authPass').value.trim();
+      if (!nick || !pass) return showToast('Введите ник и пароль');
+
+      const db = getDB();
+      const key = nick.toLowerCase();
+
+      if (db.users[key]) {
+        if (db.users[key].pass !== pass) {
+          return showToast('❌ Неверный облачный пароль');
+        }
+        showToast('✅ Вход выполнен');
+      } else {
+        db.users[key] = { pass, nick, subs: state.subs, banner: state.banner, avatar: state.avatar };
+        showToast('✅ Аккаунт создан в облачной БД');
+      }
+
+      db.currentUser = key;
+      setDB(db);
+      closeAuthModal();
+      loadCurrentUserIntoUI();
+      saveCloudData();
+    }
+
+    function loadCurrentUserIntoUI() {
+      const db = getDB();
+      if (db.currentUser && db.users[db.currentUser]) {
+        const u = db.users[db.currentUser];
+        document.getElementById('authBtn').textContent = 'Выйти (' + u.nick + ')';
+        document.getElementById('profileNick').textContent = u.nick;
+        if (u.subs !== undefined) {
+          state.subs = u.subs;
+          document.getElementById('subsInput').value = u.subs;
+        }
+        if (u.banner) setBanner(u.banner);
+        if (u.avatar) {
+          state.avatar = u.avatar;
+          renderAvatar();
+        }
+        document.getElementById('cloudStatus').textContent = `☁️ Аккаунт: ${u.nick} (пароль защищён в БД)`;
+      }
+    }
+
+    function saveCloudData(manual = false) {
+      const db = getDB();
+      if (db.currentUser && db.users[db.currentUser]) {
+        db.users[db.currentUser] = {
+          ...db.users[db.currentUser],
+          nick: document.getElementById('profileNick').textContent.trim() || 'User',
+          subs: state.subs,
+          avatar: state.avatar,
+          banner: state.banner
+        };
+        setDB(db);
+      }
+      if (manual) showToast('☁️ Данные сохранены в облачной БД');
+    }
+
+    function openPasswordModal() {
+      document.getElementById('passwordModal').classList.add('open');
+    }
+
+    function saveNewPassword() {
+      const oldP = document.getElementById('oldPass').value.trim();
+      const newP = document.getElementById('newPass').value.trim();
+      const db = getDB();
+
+      if (!db.currentUser) return showToast('Сначала войдите в аккаунт');
+      if (!newP) return showToast('Введите новый пароль');
+      if (db.users[db.currentUser].pass !== oldP) return showToast('❌ Старый пароль неверный');
+
+      db.users[db.currentUser].pass = newP;
+      setDB(db);
+      document.getElementById('passwordModal').classList.remove('open');
+      document.getElementById('oldPass').value = '';
+      document.getElementById('newPass').value = '';
+      showToast('🔐 Пароль изменён и сохранён в БД');
+    }
+
+    /* ==================== УТИЛИТЫ ==================== */
+    let toastTimer;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    // Закрытие шторок кликом по фону
+    document.addEventListener('click', e => {
+      if (!e.target.closest('.sheet') && !e.target.closest('.icon-circle') && !e.target.closest('.sheet-row')) {
+        closeAllSheets();
+      }
+    });
+
+    // Обновление прогресса видео
+    setInterval(() => {
+      const vid = document.getElementById('mainVideo');
+      if (!vid.paused && vid.duration) {
+        const pct = (vid.currentTime / vid.duration) * 100;
+        document.getElementById('progressFill').style.width = pct + '%';
+      }
+    }, 500);
+
+    init();
+  </script>
 </body>
 </html>
